@@ -392,6 +392,91 @@
     });
   };
 
+  /* ---------- Couleur du site : par défaut la saison, au choix du visiteur ---------- */
+  const THEMES = {
+    green: { name: "Vert", season: "Printemps", color: "#143100" },
+    yellow: { name: "Jaune", season: "Été", color: "#e4c900" },
+    brown: { name: "Marron", season: "Automne", color: "#b36800" },
+    navy: { name: "Bleu nuit", season: "Hiver", color: "#000231" },
+  };
+  const initTheme = () => {
+    const root = document.documentElement;
+    const season = root.dataset.season || "green";
+    const box = $("#theme"), btn = $(".theme__btn", box), pop = $("#theme-pop"), swatches = $$(".swatch", box);
+    const auto = $(".theme__auto", box), seasonName = $("#season-name", box);
+    const icon = $('link[rel="icon"]');
+    const flowerPath = $("#flower path").getAttribute("d");
+    const vb = $("#flower").getAttribute("viewBox");
+    seasonName.textContent = `${THEMES[season].season.toLowerCase()} (${THEMES[season].name.toLowerCase()})`;
+
+    const hasChoice = () => {
+      try { return ["green", "yellow", "brown", "navy"].includes(localStorage.getItem("matth-theme")); } catch (_) { return false; }
+    };
+    const paint = (name) => {
+      root.dataset.theme = name;
+      swatches.forEach((sw) => sw.setAttribute("aria-pressed", sw.dataset.theme === name));
+      auto.hidden = !hasChoice();
+      if (icon) {
+        icon.href = "data:image/svg+xml," + encodeURIComponent(
+          `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}"><path fill="${THEMES[name].color}" fill-rule="evenodd" d="${flowerPath}"/></svg>`);
+      }
+    };
+    const apply = (name, save) => {
+      root.classList.add("theming");
+      try { localStorage.setItem("matth-theme", save ? name : ""); } catch (_) {}
+      paint(name);
+      setTimeout(() => root.classList.toggle("theming", false), 800);
+    };
+    paint(root.dataset.theme);
+
+    let open = false;
+    const toggle = (v) => {
+      open = typeof v === "boolean" ? v : !open;
+      btn.setAttribute("aria-expanded", open);
+      if (open) {
+        pop.hidden = false;
+        gsap.fromTo(pop, { opacity: 0, scale: 0.85, y: -8 }, { opacity: 1, scale: 1, y: 0, duration: 0.6, ease: "expo.out" });
+        gsap.fromTo(swatches, { scale: 0, rotation: -90 }, { scale: 1, rotation: 0, duration: 0.7, stagger: 0.06, delay: 0.05, ease: "back.out(1.8)" });
+      } else {
+        gsap.to(pop, { opacity: 0, scale: 0.9, duration: 0.25, ease: "power2.in", onComplete: () => (pop.hidden = true) });
+      }
+    };
+    btn.addEventListener("click", () => toggle());
+    swatches.forEach((sw) =>
+      sw.addEventListener("click", () => {
+        apply(sw.dataset.theme, true);
+        gsap.fromTo($(".mascot", btn), { rotation: -180, scale: 0.4 }, { rotation: 0, scale: 1, duration: 0.9, ease: "back.out(1.7)" });
+      })
+    );
+    auto.addEventListener("click", () => apply(season, false));
+    document.addEventListener("pointerdown", (e) => { if (open && !e.target.closest("#theme")) toggle(false); });
+    window.addEventListener("keydown", (e) => { if (e.key === "Escape" && open) { toggle(false); btn.focus(); } });
+  };
+
+  /* ---------- Mascottes : les yeux suivent le curseur, et clignent ---------- */
+  const initMascots = () => {
+    const mascots = $$(".mascot");
+    const eyes = mascots.map((m) => {
+      const g = $(".eyes", m);
+      return { m, g, x: gsap.quickTo(g, "x", { duration: 0.35, ease: "power3" }), y: gsap.quickTo(g, "y", { duration: 0.35, ease: "power3" }) };
+    });
+    window.addEventListener("pointermove", (e) => {
+      eyes.forEach((o) => {
+        const r = o.m.getBoundingClientRect();
+        if (!r.width) return;
+        const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+        const d = Math.hypot(dx, dy) || 1, k = Math.min(1, d / 160);
+        o.x((dx / d) * 6 * k); o.y((dy / d) * 5 * k);
+      });
+    }, { passive: true });
+    if (reduce) return;
+    const blink = () => {
+      eyes.forEach((o) => gsap.to($$("rect", o.g), { scaleY: 0.1, svgOrigin: "0 0", duration: 0.09, yoyo: true, repeat: 1, ease: "power1.inOut" }));
+      gsap.delayedCall(2.5 + Math.random() * 4, blink);
+    };
+    gsap.delayedCall(2.5, blink);
+  };
+
   /* ---------- Barre de navigation ---------- */
   const initNav = () => {
     const nav = $("#nav"), burger = $(".burger"), menu = $("#menu");
@@ -531,15 +616,15 @@
   const loader = $(".loader");
   const start = () => {
     loader.style.animation = "none";
-    initNav(); initMoi(); initHeadings(); initProjects(); initMagnetic(); initParcours(); initFooter();
+    initTheme(); initMascots(); initNav(); initMoi(); initHeadings(); initProjects(); initMagnetic(); initParcours(); initFooter();
 
     const tl = gsap.timeline({ defaults: { ease: "expo.out" } });
     tl.to(".loader__flower", { rotation: 360, duration: 1, ease: "power3.inOut" })
       .to(".loader__flower", { scale: 0, duration: 0.35, ease: "power3.in" }, "-=0.2")
       .to(loader, { yPercent: -100, duration: 0.95, ease: "expo.inOut" }, "-=0.05")
       .from(".logo", { y: -34, opacity: 0, duration: 1.1 }, "-=0.45")
-      .from(".logo .flower", { rotation: -270, scale: 0, duration: 1.3, ease: "back.out(1.7)" }, "<0.1")
-      .from(".nav__list li, .burger", { y: -24, opacity: 0, duration: 0.9, stagger: 0.07 }, "<0.1")
+      .from(".logo .mascot", { rotation: -270, scale: 0, duration: 1.3, ease: "back.out(1.7)" }, "<0.1")
+      .from(".nav__list li, .burger, .theme", { y: -24, opacity: 0, duration: 0.9, stagger: 0.07 }, "<0.1")
       .from(heroFrame, { y: 60, scale: 0.94, opacity: 0, duration: 1.4 }, "-=0.9")
       .from($("img", slides[0]), { scale: 1.3, duration: 1.8 }, "<")
       .from(".hero__dots .dot", { scaleX: 0, opacity: 0, stagger: 0.08, duration: 0.9 }, "-=0.9")

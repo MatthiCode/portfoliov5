@@ -13,6 +13,10 @@ python3 -m http.server 8000   # puis http://localhost:8000
 - Images : `assets/img/` (WebP). Logos d'origine : `assets/brand/`. La fleur est un SVG réutilisé (`#flower`).
 - Squircle : ajoute `data-squircle` à un élément, le rayon vient de son `border-radius` en px.
 
+## Couleurs du site
+Quatre thèmes : vert (printemps), jaune (été), marron (automne), bleu nuit (hiver). Par défaut le site prend la couleur de la saison du visiteur ; la mascotte en haut à droite permet d'en choisir une autre (mémorisée), et « Revenir à la saison » annule ce choix.
+Les couleurs sont des variables CSS (`html[data-theme="…"]` dans `css/style.css`). Les PNG d'origine (fleurs et mascottes) sont dans `assets/brand/`.
+
 ## À renseigner
 - **CV** : dépose ton PDF dans `assets/cv-matthieu-bayle.pdf` (ou change le lien du bouton « Mon CV » dans `index.html`).
 - **LinkedIn** : remplace `https://www.linkedin.com/` par ton profil dans `.moi__links` (`index.html`).
