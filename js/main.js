@@ -242,7 +242,14 @@
     };
     nextBtn.addEventListener("click", () => step(1));
     prevBtn.addEventListener("click", () => step(-1));
-    rail.addEventListener("scroll", updateEnd, { passive: true });
+    const badges = $$(".card__badge");
+    const spinBadges = () => badges.forEach((b, i) => gsap.set(b, { rotation: rail.scrollLeft * 0.25 + i * 24 }));
+    const pop = (btn) => {
+      gsap.fromTo($(".next__disc", btn), { scale: 0.7 }, { scale: 1, duration: 0.8, ease: "elastic.out(1, 0.45)" });
+    };
+    nextBtn.addEventListener("click", () => pop(nextBtn));
+    prevBtn.addEventListener("click", () => pop(prevBtn));
+    rail.addEventListener("scroll", () => { updateEnd(); spinBadges(); }, { passive: true });
     window.addEventListener("resize", updateEnd);
     updateEnd();
 
@@ -453,7 +460,7 @@
 
   /* ---------- Mascottes : les yeux suivent le curseur, et clignent ---------- */
   const initMascots = () => {
-    const mascots = $$(".mascot");
+    const mascots = $$(".mascot, .perso__head");
     const eyes = mascots.map((m) => {
       const g = $(".eyes", m);
       return { m, g, x: gsap.quickTo(g, "x", { duration: 0.35, ease: "power3" }), y: gsap.quickTo(g, "y", { duration: 0.35, ease: "power3" }) };
@@ -464,15 +471,51 @@
         if (!r.width) return;
         const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
         const d = Math.hypot(dx, dy) || 1, k = Math.min(1, d / 160);
-        o.x((dx / d) * 6 * k); o.y((dy / d) * 5 * k);
+        const kk = parseFloat(o.m.dataset.eye || 1);
+        o.x((dx / d) * 6 * k * kk); o.y((dy / d) * 5 * k * kk);
       });
     }, { passive: true });
     if (reduce) return;
     const blink = () => {
-      eyes.forEach((o) => gsap.to($$("rect", o.g), { scaleY: 0.1, svgOrigin: "0 0", duration: 0.09, yoyo: true, repeat: 1, ease: "power1.inOut" }));
+      eyes.forEach((o) => gsap.to($$("rect", o.g), { scaleY: 0.1, transformOrigin: "50% 50%", duration: 0.09, yoyo: true, repeat: 1, ease: "power1.inOut" }));
       gsap.delayedCall(2.5 + Math.random() * 4, blink);
     };
     gsap.delayedCall(2.5, blink);
+  };
+
+  /* ---------- Personnage du pied de page ---------- */
+  const initPerso = () => {
+    const btn = $(".foot__char"), perso = $(".perso"), head = $(".perso__head"), body = $(".perso__body");
+    if (!btn) return;
+    const neck = "55.8 83.1";
+    gsap.set(head, { svgOrigin: neck });
+    gsap.from(perso, { yPercent: 45, opacity: 0, duration: 1.5, ease: "expo.out", scrollTrigger: { trigger: btn, start: "top 98%", once: true } });
+    gsap.from(head, { scale: 0, rotation: -60, svgOrigin: neck, duration: 1.2, delay: 0.5, ease: "back.out(1.8)", scrollTrigger: { trigger: btn, start: "top 98%", once: true } });
+    if (!reduce) {
+      gsap.to(body, { scaleY: 1.012, svgOrigin: "56 228", duration: 2.2, yoyo: true, repeat: -1, ease: "sine.inOut" });
+    }
+    // la tête s'incline vers le curseur
+    let spinning = false;
+    const tilt = gsap.quickTo(head, "rotation", { duration: 0.6, ease: "power3" });
+    window.addEventListener("pointermove", (e) => {
+      if (spinning) return;
+      const r = head.getBoundingClientRect();
+      if (!r.width) return;
+      const dx = e.clientX - (r.left + r.width / 2);
+      tilt(Math.max(-12, Math.min(12, dx / 40)));
+    }, { passive: true });
+    // clic : il saute et fait tourner sa tête
+    btn.addEventListener("click", () => {
+      if (spinning) return;
+      spinning = true;
+      gsap.timeline()
+        .to(perso, { y: -40, scaleY: 1.04, transformOrigin: "50% 100%", duration: 0.3, ease: "power2.out" })
+        .to(perso, { y: 0, scaleY: 1, duration: 0.7, ease: "bounce.out" });
+      gsap.fromTo(head, { rotation: 0 }, {
+        rotation: 360, svgOrigin: neck, duration: 1, ease: "back.out(1.3)",
+        onComplete: () => { gsap.set(head, { rotation: 0 }); spinning = false; },
+      });
+    });
   };
 
   /* ---------- Barre de navigation ---------- */
@@ -613,7 +656,7 @@
   const loader = $(".loader");
   const start = () => {
     loader.style.animation = "none";
-    initTheme(); initMascots(); initNav(); initMoi(); initHeadings(); initProjects(); initMagnetic(); initParcours(); initFooter();
+    initTheme(); initMascots(); initPerso(); initNav(); initMoi(); initHeadings(); initProjects(); initMagnetic(); initParcours(); initFooter();
 
     const tl = gsap.timeline({ defaults: { ease: "expo.out" } });
     tl.to(".loader__flower", { rotation: 360, duration: 1, ease: "power3.inOut" })
