@@ -302,7 +302,7 @@ section[id], footer[id] { scroll-margin-top: var(--nav-h); }
 .pflower__detail small { font-size: 3.9cqw; font-weight: 700; color: var(--ink); letter-spacing: -0.02em; }
 .pflower__detail b { font-size: 4.9cqw; font-weight: 800; letter-spacing: -0.04em; line-height: 1.05; }
 .parcours__desc {
-  margin-top: calc(var(--u) * 48); min-height: 3.6em; max-width: 30em; text-align: center;
+  margin-top: calc(var(--u) * 48); min-height: 7em; max-width: 36em; text-align: center;
   font-size: max(14px, calc(var(--u) * 15.5)); font-weight: 700; line-height: 1.25; opacity: .8;
 }
 

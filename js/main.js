@@ -293,11 +293,16 @@
 
   /* ---------- Parcours : la fleur ---------- */
   const PARCOURS = [
-    { year: "2022", title: "Premier portfolio", text: "Le début de l'aventure : construire en ligne pour apprendre." },
-    { year: "2023", title: "Lycée", text: "Spécialités physique-chimie et SVT, et le web en parallèle." },
-    { year: "2024", title: "Premiers clients", text: "Callisthénie, badminton, PSC1, et les premières missions web." },
-    { year: "2025", title: "Freelance", text: "Développeur web et designer UI/UX indépendant. Premier projet entrepreneurial : Freiz." },
-    { year: "2026", title: "BUT MMI, Lannion", text: "IUT de Lannion, Université de Rennes. Armor Calistenics, Quemen'Hair, Les 5 Cadenas…" },
+    { year: "2022", label: "2022 et avant", title: "Découverte du web",
+      text: "Je découvre le web, j’invente de fausses marques de vêtements et des produits digitaux, et j’apprends le développement web. Je fais du design pour m’amuser et je crée du contenu Minecraft." },
+    { year: "2023", title: "Équipe Hippocast",
+      text: "Recruté par l’équipe Hippocast, en bénévolat, pour faire leur community management. Je travaille en équipe, je refais le design de leur application et je continue le contenu Minecraft." },
+    { year: "2024", title: "Premiers clients",
+      text: "J’ai mes premiers clients, sans entreprise : je crée des sites gratuitement. Je me mets à la callisthénie et au badminton, j’obtiens le PSC1 et je crée du contenu autour du dev perso." },
+    { year: "2025", title: "Micro-entreprise",
+      text: "Je me lance en micro-entreprise dans le développement web et le design UX/UI." },
+    { year: "2026", title: "BUT MMI, Lannion",
+      text: "L’année la plus chargée. BUT MMI à l’IUT de Lannion, Université de Rennes. Armor Calistenics, Quemen’Hair, mon portfolio actuel, du contenu dev perso et dev web, et un carousel maker pour Maxime Lim." },
   ];
 
   const initParcours = () => {
@@ -352,7 +357,7 @@
         }
       }
       const d = PARCOURS[active ?? selected ?? -1];
-      swapDesc(d ? `<strong>${d.year}</strong> · ${d.title}<br>${d.text}` : DEFAULT_DESC);
+      swapDesc(d ? `<strong>${d.label || d.year}</strong> · ${d.title}<br>${d.text}` : DEFAULT_DESC);
     };
 
     petals.forEach((p, i) => {
