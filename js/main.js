@@ -391,7 +391,7 @@
     };
     tick(); setInterval(tick, 20000);
     $("#to-top").addEventListener("click", () => (lenis ? lenis.scrollTo(0, { duration: 1.6 }) : window.scrollTo({ top: 0, behavior: "smooth" })));
-    gsap.from(".foot__row, .foot__write", { y: 30, opacity: 0, duration: 1.1, delay: 0.2, stagger: 0.1, ease: "expo.out", scrollTrigger: { trigger: ".foot__row", start: "top 98%", once: true } });
+    gsap.from(".foot__contact", { y: 30, opacity: 0, duration: 1.1, delay: 0.2, stagger: 0.1, ease: "expo.out", scrollTrigger: { trigger: ".foot__row", start: "top 98%", once: true } });
 
     const btn = $("#copy-mail"), state = $(".foot__state"), toast = $("#toast");
     let timer = null;
@@ -412,8 +412,11 @@
       state.textContent = ok ? "Copié !" : "Échec";
       state.classList.add("is-on"); toast.classList.add("is-on");
       gsap.fromTo($(".flower", btn), { rotation: 0, scale: 1 }, { rotation: 360, duration: 0.9, ease: "expo.out" });
+      // sur écran tactile (pas de survol), le bouton « Écrire un mail » s'ouvre au toucher
+      const contact = $("#foot-contact");
+      contact.classList.toggle("is-open", true);
       clearTimeout(timer);
-      timer = setTimeout(() => { state.classList.remove("is-on"); toast.classList.remove("is-on"); }, 2200);
+      timer = setTimeout(() => { state.classList.toggle("is-on", false); toast.classList.toggle("is-on", false); contact.classList.toggle("is-open", false); }, 4000);
     });
   };
 
