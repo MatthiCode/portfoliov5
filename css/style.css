@@ -421,19 +421,9 @@ section[id], footer[id] { scroll-margin-top: var(--nav-h); }
 @media (max-width: 699px) { .theme { margin-left: auto; } }
 
 /* ---------- Boutons projets : animations ---------- */
-.btn--all::after {
-  content: ""; position: absolute; top: 0; bottom: 0; left: -40%; width: 30%; z-index: 2; pointer-events: none;
-  background: linear-gradient(100deg, transparent, rgba(255,255,255,.35), transparent); transform: skewX(-18deg);
-  animation: shine 4.5s ease-in-out infinite;
-}
 .next > .flower { animation: turn 16s linear infinite; }
 .prev > .flower { animation-direction: reverse; }
-.next__disc svg { animation: nudge 1.8s var(--ease) infinite; }
-.prev .next__disc svg { animation-name: nudge-back; }
 @keyframes turn { to { transform: rotate(360deg); } }
-@keyframes nudge { 0%, 55%, 100% { transform: translateX(0); } 70% { transform: translateX(22%); } 85% { transform: translateX(-6%); } }
-@keyframes nudge-back { 0%, 55%, 100% { transform: translateX(0); } 70% { transform: translateX(-22%); } 85% { transform: translateX(6%); } }
-@keyframes shine { 0%, 60% { left: -40%; } 100% { left: 140%; } }
 @media (max-width: 799px) { .foot__cols { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 28px; } }
 @media (max-width: 639px) {
   .foot__panel { padding: 30px 20px 0; border-radius: 22px; }
@@ -442,18 +432,6 @@ section[id], footer[id] { scroll-margin-top: var(--nav-h); }
   .foot__bar { justify-content: center; text-align: center; }
 }
 
-/* ---------- Boutons flèches : onde permanente + la flèche file et revient au clic ---------- */
-.next::before, .next::after { content: ""; position: absolute; inset: 6%; border-radius: 50%; border: 2px solid var(--accent); pointer-events: none; opacity: 0; }
-.next::before { animation: ping 2.6s ease-out infinite; }
-.next::after { animation: ping 2.6s ease-out 1.3s infinite; }
-.next.is-fire::before, .next.is-fire::after { animation: burst .8s var(--ease) 1 forwards; }
-.next.is-fire .next__disc svg { animation: fire .75s var(--ease) 1; }
-.prev.is-fire .next__disc svg { animation-name: fire-back; }
-@keyframes ping { 0% { transform: scale(.85); opacity: .55; } 100% { transform: scale(1.75); opacity: 0; } }
-@keyframes burst { 0% { transform: scale(.9); opacity: .9; } 100% { transform: scale(2.3); opacity: 0; } }
-@keyframes fire { 0% { transform: translateX(0); opacity: 1; } 38% { transform: translateX(150%); opacity: 0; } 39% { transform: translateX(-150%); opacity: 0; } 100% { transform: translateX(0); opacity: 1; } }
-@keyframes fire-back { 0% { transform: translateX(0); opacity: 1; } 38% { transform: translateX(-150%); opacity: 0; } 39% { transform: translateX(150%); opacity: 0; } 100% { transform: translateX(0); opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .next::before, .next::after { display: none; } }
 
 /* ---------- Nav posée sur le pied de page coloré ---------- */
 .top { color: var(--ink); transition: color .4s; }

@@ -244,15 +244,6 @@
     prevBtn.addEventListener("click", () => step(-1));
     const badges = $$(".card__badge");
     const spinBadges = () => badges.forEach((b, i) => gsap.set(b, { rotation: rail.scrollLeft * 0.25 + i * 24 }));
-    const pop = (btn) => {
-      btn.classList.toggle("is-fire", false);
-      void btn.offsetWidth; // relance l'animation
-      btn.classList.toggle("is-fire", true);
-      setTimeout(() => btn.classList.toggle("is-fire", false), 900);
-      gsap.fromTo($(".next__disc", btn), { scale: 0.7 }, { scale: 1, duration: 0.9, ease: "elastic.out(1, 0.45)" });
-    };
-    nextBtn.addEventListener("click", () => pop(nextBtn));
-    prevBtn.addEventListener("click", () => pop(prevBtn));
     rail.addEventListener("scroll", () => { updateEnd(); spinBadges(); }, { passive: true });
     window.addEventListener("resize", updateEnd);
     updateEnd();
