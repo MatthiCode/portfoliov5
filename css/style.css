@@ -372,8 +372,18 @@ section[id], footer[id] { scroll-margin-top: var(--nav-h); }
 }
 .foot__clock { opacity: .75; }
 .foot__up { font-size: 13px; font-weight: 800; display: inline-flex; gap: 8px; align-items: center; }
-.foot__up span { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--on-accent); color: var(--accent); transition: transform .5s var(--ease); }
-.foot__up:hover span { transform: translateY(-4px); }
+.foot__arrow {
+  display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; color: var(--on-accent);
+  transition: transform .5s var(--ease);
+  /* liquid glass */
+  background: linear-gradient(150deg, rgba(255,255,255,.42), rgba(255,255,255,.08) 55%, rgba(255,255,255,.22));
+  -webkit-backdrop-filter: blur(10px) saturate(1.1) brightness(1.1); backdrop-filter: blur(10px) saturate(1.1) brightness(1.1);
+  border: 1px solid rgba(255,255,255,.42);
+  box-shadow: inset 0 1.5px 0 rgba(255,255,255,.75), inset 0 -2px 4px rgba(255,255,255,.22), inset 0 0 10px rgba(255,255,255,.12), 0 6px 14px -4px rgba(0,0,0,.35);
+}
+.lg-refract .foot__arrow { -webkit-backdrop-filter: url(#lg) blur(5px) saturate(1.1) brightness(1.1); backdrop-filter: url(#lg) blur(5px) saturate(1.1) brightness(1.1); }
+.foot__arrow svg { width: 17px; height: 17px; filter: drop-shadow(0 1px 2px rgba(0,0,0,.3)); }
+.foot__up:hover .foot__arrow { transform: translateY(-4px); }
 .toast {
   position: fixed; left: 50%; bottom: 28px; z-index: 80; transform: translate(-50%, 30px); opacity: 0; pointer-events: none;
   background: var(--accent); color: var(--on-accent); padding: 12px 20px; border-radius: 99px; font-size: 14px; font-weight: 800; white-space: nowrap;
