@@ -394,6 +394,37 @@
     gsap.from(".foot__contact", { y: 30, opacity: 0, duration: 1.1, delay: 0.2, stagger: 0.1, ease: "expo.out", scrollTrigger: { trigger: ".foot__row", start: "top 98%", once: true } });
 
     const btn = $("#copy-mail"), state = $(".foot__state"), toast = $("#toast");
+    // ---- le second bouton se détache du premier comme une goutte (formes fondues par le filtre #goo)
+    const box = $("#foot-contact"), write = $(".foot__write", box);
+    const gb = $(".goo__b", box), bridge = $(".goo__bridge", box);
+    const st = { y: 0 };
+    let dropOpen = false, dropTween = null;
+    const cssPx = (v) => parseFloat(getComputedStyle(box).getPropertyValue(v));
+    const paintDrop = () => {
+      const h = cssPx("--h");
+      gsap.set(gb, { y: st.y });
+      gsap.set(write, { y: st.y, opacity: gsap.utils.clamp(0, 1, (st.y / (h + cssPx("--gap")) - 0.6) / 0.4) });
+      gsap.set(bridge, { height: Math.max(0, st.y - h + 30) });
+    };
+    const setDrop = (v) => {
+      if (v === dropOpen) return;
+      dropOpen = v;
+      dropTween && dropTween.kill();
+      const h = cssPx("--h"), D = h + cssPx("--gap");
+      write.style.pointerEvents = v ? "auto" : "none";
+      if (reduce) { st.y = v ? D : 0; paintDrop(); return; }
+      dropTween = v
+        ? gsap.timeline({ onUpdate: paintDrop })
+            .to(st, { y: h * 0.4, duration: 0.32, ease: "power2.in" })          // la goutte se forme
+            .to(st, { y: D, duration: 1.3, ease: "elastic.out(1, 0.45)" })       // elle tombe et se stabilise
+        : gsap.to(st, { y: 0, duration: 0.75, ease: "power3.inOut", onUpdate: paintDrop }); // elle remonte et se fond
+    };
+    box.addEventListener("pointerenter", (e) => { if (e.pointerType !== "touch") setDrop(true); });
+    box.addEventListener("pointerleave", (e) => { if (e.pointerType !== "touch") setDrop(false); });
+    box.addEventListener("focusin", () => setDrop(true));
+    box.addEventListener("focusout", (e) => { if (!box.contains(e.relatedTarget)) setDrop(false); });
+    document.addEventListener("pointerdown", (e) => { if (dropOpen && !e.target.closest("#foot-contact")) setDrop(false); });
+
     let timer = null;
     const copy = async (text) => {
       try { await navigator.clipboard.writeText(text); return true; } catch (_) {}
@@ -412,11 +443,13 @@
       state.textContent = ok ? "Copié !" : "Échec";
       state.classList.add("is-on"); toast.classList.add("is-on");
       gsap.fromTo($(".flower", btn), { rotation: 0, scale: 1 }, { rotation: 360, duration: 0.9, ease: "expo.out" });
-      // sur écran tactile (pas de survol), le bouton « Écrire un mail » s'ouvre au toucher
-      const contact = $("#foot-contact");
-      contact.classList.toggle("is-open", true);
+      // sur écran tactile (pas de survol), le second bouton sort au toucher
+      setDrop(true);
       clearTimeout(timer);
-      timer = setTimeout(() => { state.classList.toggle("is-on", false); toast.classList.toggle("is-on", false); contact.classList.toggle("is-open", false); }, 4000);
+      timer = setTimeout(() => {
+        state.classList.toggle("is-on", false); toast.classList.toggle("is-on", false);
+        if (!box.matches(":hover")) setDrop(false);
+      }, 4000);
     });
   };
 
