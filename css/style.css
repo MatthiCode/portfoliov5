@@ -99,7 +99,6 @@ html.lenis, html.lenis body { height: auto; }
   position: fixed; top: 0; left: 0; right: 0; z-index: 55; height: var(--nav-h);
   transition: background-color .4s, box-shadow .4s;
 }
-.top.is-solid { background: rgba(255,255,255,.86); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: 0 1px 0 color-mix(in srgb, var(--ink) 9%, transparent); }
 .top__in { height: 100%; max-width: var(--maxw); margin-inline: auto; padding-inline: var(--pad); display: flex; align-items: center; gap: calc(var(--u) * 44); }
 .logo { display: inline-flex; align-items: baseline; font-size: calc(var(--u) * 24); font-weight: 900; letter-spacing: -0.06em; line-height: 1; }
 .logo .mascot { width: 0.8em; margin: 0 0.02em 0 0.01em; align-self: center; position: relative; top: 0.02em; }

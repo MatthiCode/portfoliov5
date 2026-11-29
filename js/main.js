@@ -483,7 +483,6 @@
     // fond au scroll, masquée quand on descend, visible quand on remonte
     let lastY = 0, hidden = false;
     const onScroll = (y) => {
-      nav.classList.toggle("is-solid", y > 10);
       const down = y > lastY && y > 200;
       if (down !== hidden && !menu.classList.contains("is-open")) {
         hidden = down;
