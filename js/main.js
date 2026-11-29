@@ -455,10 +455,10 @@
 
   /* ---------- Couleur du site : par défaut la saison, au choix du visiteur ---------- */
   const THEMES = {
-    green: { name: "Vert", season: "Printemps", color: "#143100" },
-    yellow: { name: "Jaune", season: "Été", color: "#e4c900" },
-    brown: { name: "Marron", season: "Automne", color: "#b36800" },
-    navy: { name: "Bleu nuit", season: "Hiver", color: "#000231" },
+    green: { name: "Vert", season: "Printemps", color: "#143100", cv: "assets/cv/cv-matthieu-bayle-vert.pdf" },
+    yellow: { name: "Jaune", season: "Été", color: "#e4c900", cv: "assets/cv/cv-matthieu-bayle-jaune.pdf" },
+    brown: { name: "Marron", season: "Automne", color: "#b36800", cv: "assets/cv/cv-matthieu-bayle-marron.pdf" },
+    navy: { name: "Bleu nuit", season: "Hiver", color: "#000231", cv: "assets/cv/cv-matthieu-bayle-bleu-nuit.pdf" },
   };
   const initTheme = () => {
     const root = document.documentElement;
@@ -477,6 +477,7 @@
       root.dataset.theme = name;
       swatches.forEach((sw) => sw.setAttribute("aria-pressed", sw.dataset.theme === name));
       auto.hidden = !hasChoice();
+      $$("[data-cv]").forEach((a) => (a.href = THEMES[name].cv)); // le CV suit la couleur du site
       if (icon) {
         icon.href = "data:image/svg+xml," + encodeURIComponent(
           `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}"><path fill="${THEMES[name].color}" fill-rule="evenodd" d="${flowerPath}"/></svg>`);

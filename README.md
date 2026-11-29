@@ -18,7 +18,7 @@ Quatre thèmes : vert (printemps), jaune (été), marron (automne), bleu nuit (h
 Les couleurs sont des variables CSS (`html[data-theme="…"]` dans `css/style.css`). Les PNG d'origine (fleurs et mascottes) sont dans `assets/brand/`.
 
 ## À renseigner
-- **CV** : dépose ton PDF dans `assets/cv-matthieu-bayle.pdf` (ou change le lien du bouton « Mon CV » dans `index.html`).
+- **CV** : un PDF par couleur dans `assets/cv/` ; le bouton « Mon CV » et le lien du footer ouvrent celui de la couleur du site (chemins dans `THEMES`, `js/main.js`).
 - **LinkedIn** : remplace `https://www.linkedin.com/` par ton profil dans `.moi__links` (`index.html`).
 
 ## Publier
