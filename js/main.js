@@ -167,7 +167,7 @@
     });
     gsap.from(".moi__cv", { y: 30, opacity: 0, duration: 1, delay: 0.15, ease: "expo.out", scrollTrigger: { trigger: ".moi__cv", start: "top 95%", once: true } });
 
-    const stack = $(".moi__stack"), photo = $(".moi__photo"), links = $$(".chip", stack), label = $(".moi__label", stack);
+    const stack = $(".moi__stack"), photo = $(".moi__photo"), links = $$(".moi__link", stack);
     gsap.from(stack, {
       y: 70, scale: 0.92, opacity: 0, duration: 1.4, ease: "expo.out",
       scrollTrigger: { trigger: stack, start: "top 90%", once: true },
@@ -179,19 +179,19 @@
       });
     }
 
-    // clic : la photo se décale sur le côté, les liens apparaissent derrière
+    // clic : la photo sort du cadre par la droite et laisse apparaître LinkedIn et GitHub
     let open = false;
-    gsap.set([label, ...links], { opacity: 0, x: 40 });
+    gsap.set(links, { opacity: 0, x: -30 });
     const toggle = (v) => {
       open = typeof v === "boolean" ? v : !open;
       photo.setAttribute("aria-expanded", open);
       links.forEach((l) => (l.tabIndex = open ? 0 : -1));
-      gsap.to(photo, { xPercent: open ? -64 : 0, duration: 1.1, ease: "expo.inOut", overwrite: "auto" });
-      // la partie encore visible de la photo se recadre sur le visage
-      gsap.to($("img", photo), { scale: open ? 1.5 : 1, xPercent: open ? 37 : 0, transformOrigin: "45% 36%", duration: 1.1, ease: "expo.inOut" });
-      gsap.to([label, ...links], {
-        opacity: open ? 1 : 0, x: open ? 0 : 40, duration: open ? 0.8 : 0.35,
-        stagger: open ? 0.09 : 0, delay: open ? 0.35 : 0, ease: open ? "expo.out" : "power2.in", overwrite: "auto",
+      gsap.to(photo, { xPercent: open ? 58 : 0, duration: 1.2, ease: "expo.inOut", overwrite: "auto" });
+      // la partie visible de la photo se recadre sur le visage
+      gsap.to($("img", photo), { scale: open ? 1.5 : 1, xPercent: open ? -22 : 0, transformOrigin: "45% 36%", duration: 1.2, ease: "expo.inOut" });
+      gsap.to(links, {
+        opacity: open ? 1 : 0, x: open ? 0 : -30, duration: open ? 0.9 : 0.3,
+        stagger: open ? 0.1 : 0, delay: open ? 0.4 : 0, ease: open ? "expo.out" : "power2.in", overwrite: "auto",
       });
     };
     photo.addEventListener("click", () => toggle());
@@ -222,23 +222,30 @@
   /* ---------- Projets : rail horizontal ---------- */
   const rail = $(".cards");
   const cards = $$(".card", rail);
-  const nextBtn = $(".next");
+  const nextBtn = $(".next:not(.prev)");
 
   const initProjects = () => {
     const rowTrigger = { trigger: ".rail", start: "top 88%", once: true };
     gsap.from(cards, { y: 90, opacity: 0, rotate: 3, duration: 1.2, stagger: 0.12, ease: "expo.out", scrollTrigger: rowTrigger });
     gsap.from($$(".card__badge"), { scale: 0, rotation: -120, duration: 1, stagger: 0.12, delay: 0.5, ease: "back.out(1.8)", scrollTrigger: rowTrigger });
-    gsap.from(nextBtn, { scale: 0, rotation: -120, duration: 1, delay: 0.9, ease: "back.out(1.8)", scrollTrigger: rowTrigger, clearProps: "scale,rotation" });
+    gsap.from([nextBtn], { scale: 0, rotation: -120, duration: 1, delay: 0.9, ease: "back.out(1.8)", scrollTrigger: rowTrigger, clearProps: "scale,rotation" });
 
-    // bouton suivant
+    // boutons précédent / suivant
+    const prevBtn = $(".prev");
     const pitch = () => (cards[1] ? cards[1].offsetLeft - cards[0].offsetLeft : rail.clientWidth * 0.8);
-    const updateEnd = () => nextBtn.classList.toggle("is-end", rail.scrollLeft + rail.clientWidth >= rail.scrollWidth - 6);
-    nextBtn.addEventListener("click", () => {
+    const updateEnd = () => {
+      nextBtn.classList.toggle("is-end", rail.scrollLeft + rail.clientWidth >= rail.scrollWidth - 6);
+      prevBtn.classList.toggle("is-start", rail.scrollLeft <= 6);
+    };
+    const step = (dir) => {
       const max = rail.scrollWidth - rail.clientWidth;
-      const target = Math.min(max, Math.round((rail.scrollLeft + pitch() * 0.999) / pitch()) * pitch());
-      gsap.to(rail, { scrollLeft: target, duration: 1, ease: "power3.inOut", overwrite: true });
-    });
+      const idx = Math.round(rail.scrollLeft / pitch()) + dir;
+      gsap.to(rail, { scrollLeft: Math.max(0, Math.min(max, idx * pitch())), duration: 1, ease: "power3.inOut", overwrite: true });
+    };
+    nextBtn.addEventListener("click", () => step(1));
+    prevBtn.addEventListener("click", () => step(-1));
     rail.addEventListener("scroll", updateEnd, { passive: true });
+    window.addEventListener("resize", updateEnd);
     updateEnd();
 
     // glisser à la souris
