@@ -22,4 +22,6 @@ Les couleurs sont des variables CSS (`html[data-theme="…"]` dans `css/style.cs
 - **LinkedIn** : remplace `https://www.linkedin.com/` par ton profil dans `.moi__links` (`index.html`).
 
 ## Publier
+Avant chaque publication, lance `python3 tools/cache-bust.py` : il ajoute une version aux fichiers CSS/JS pour éviter qu'un visiteur reçoive la nouvelle page avec l'ancien style (cache de GitHub Pages).
+
 Réglages du dépôt, Pages, branche à publier.
