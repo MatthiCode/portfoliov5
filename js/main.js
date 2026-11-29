@@ -34,12 +34,14 @@
     document.documentElement.style.overflow = on ? "hidden" : "";
   };
 
+  let closeMenu = null; // défini plus bas
   $$('a[href^="#"]').forEach((a) =>
     a.addEventListener("click", (e) => {
       const target = $(a.getAttribute("href"));
       if (!target) return;
       e.preventDefault();
-      lenis ? lenis.scrollTo(target, { duration: 1.3 }) : target.scrollIntoView({ behavior: "smooth" });
+      const scroll = () => (lenis ? lenis.scrollTo(target, { duration: 1.3, offset: -$("#nav").offsetHeight }) : target.scrollIntoView({ behavior: "smooth" }));
+      closeMenu ? closeMenu(scroll) : scroll();
     })
   );
 
@@ -93,55 +95,63 @@
     });
   };
 
-  const go = (n) => {
+  const go = (n, forcedDir) => {
     if (busy || n === cur) return;
     busy = true;
     progress && progress.kill();
     const from = slides[cur], to = slides[n];
-    const dir = n > cur || (cur === slides.length - 1 && n === 0) ? 1 : -1;
+    const dir = forcedDir || (n > cur || (cur === slides.length - 1 && n === 0) ? 1 : -1);
     dots.forEach((d, i) => {
       d.classList.toggle("is-active", i === n);
       d.setAttribute("aria-selected", i === n);
       d.firstElementChild.style.setProperty("--p", 0);
     });
-    gsap.set(to, { opacity: 1, visibility: "visible", zIndex: 2, clipPath: dir > 0 ? "inset(0 0 0 100%)" : "inset(0 100% 0 0)" });
+    const imgTo = $("img", to), imgFrom = $("img", from);
+    gsap.set(to, { opacity: 1, visibility: "visible", zIndex: 2, xPercent: dir * 100 });
+    gsap.set(imgTo, { xPercent: -dir * 40, scale: 1.12 });
     gsap.set(from, { zIndex: 1 });
+    const ease = "power3.inOut", d = 1.1;
     gsap.timeline({
       onComplete: () => {
-        gsap.set(from, { opacity: 0, visibility: "hidden", clearProps: "zIndex" });
-        gsap.set($("img", from), { clearProps: "transform" });
-        gsap.set(to, { clearProps: "clipPath,zIndex" });
+        gsap.set(from, { opacity: 0, visibility: "hidden", clearProps: "zIndex,transform" });
+        gsap.set(imgFrom, { clearProps: "transform" });
+        gsap.set(to, { clearProps: "zIndex,transform" });
+        gsap.set(imgTo, { clearProps: "transform" });
         from.classList.remove("is-active"); to.classList.add("is-active");
         cur = n; busy = false; startProgress();
       },
     })
-      .to(to, { clipPath: "inset(0 0 0 0)", duration: 1.15, ease: "power4.inOut" }, 0)
-      .fromTo($("img", to), { scale: 1.3, xPercent: dir * 10 }, { scale: 1, xPercent: 0, duration: 1.5, ease: "power3.out" }, 0)
-      .to($("img", from), { xPercent: -dir * 14, duration: 1.15, ease: "power4.inOut" }, 0);
+      .to(to, { xPercent: 0, duration: d, ease }, 0)
+      .to(imgTo, { xPercent: 0, scale: 1, duration: d + 0.2, ease }, 0)
+      .to(from, { xPercent: -dir * 28, duration: d, ease }, 0)
+      .to(imgFrom, { xPercent: dir * 14, duration: d, ease }, 0);
   };
 
   dots.forEach((d, i) => d.addEventListener("click", () => go(i)));
-  heroFrame.addEventListener("pointerenter", () => progress && progress.pause());
-  heroFrame.addEventListener("pointerleave", () => progress && !busy && progress.resume());
+  heroFrame.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") progress && progress.pause(); });
+  heroFrame.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") progress && !busy && progress.resume(); });
   document.addEventListener("visibilitychange", () => {
     if (!progress) return;
     document.hidden ? progress.pause() : progress.resume();
   });
-  // le survol du carrousel donne un petit effet de zoom sur l'image active
-  if (finePointer && !reduce) {
-    heroFrame.addEventListener("pointermove", (e) => {
-      const r = heroFrame.getBoundingClientRect();
-      const img = $(".slide.is-active img", heroFrame);
-      if (!img || busy) return;
-      gsap.to(img, {
-        scale: 1.04, x: ((e.clientX - r.left) / r.width - 0.5) * -14, y: ((e.clientY - r.top) / r.height - 0.5) * -10,
-        duration: 0.9, ease: "power3.out", overwrite: "auto",
-      });
+  // glisser (doigt ou souris) pour changer de projet, sans ouvrir le lien
+  {
+    let sx = 0, sy = 0, tracking = false, swiped = false;
+    heroFrame.addEventListener("pointerdown", (e) => {
+      if (e.target.closest(".dot")) return;
+      tracking = true; swiped = false; sx = e.clientX; sy = e.clientY;
     });
-    heroFrame.addEventListener("pointerleave", () => {
-      const img = $(".slide.is-active img", heroFrame);
-      img && gsap.to(img, { scale: 1, x: 0, y: 0, duration: 0.9, ease: "power3.out", overwrite: "auto" });
+    window.addEventListener("pointerup", (e) => {
+      if (!tracking) return;
+      tracking = false;
+      const dx = e.clientX - sx, dy = e.clientY - sy;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+        swiped = true;
+        go((cur + (dx < 0 ? 1 : slides.length - 1)) % slides.length, dx < 0 ? 1 : -1);
+      }
     });
+    heroFrame.addEventListener("click", (e) => { if (swiped) { e.preventDefault(); swiped = false; } }, true);
+    heroFrame.addEventListener("dragstart", (e) => e.preventDefault());
   }
 
   /* ---------- Moi ---------- */
@@ -155,28 +165,38 @@
           scrollTrigger: { trigger: p, start: "top 88%", once: true },
         }),
     });
-    const photo = $(".moi__photo");
-    gsap.from(photo, {
+    gsap.from(".moi__cv", { y: 30, opacity: 0, duration: 1, delay: 0.15, ease: "expo.out", scrollTrigger: { trigger: ".moi__cv", start: "top 95%", once: true } });
+
+    const stack = $(".moi__stack"), photo = $(".moi__photo"), links = $$(".chip", stack), label = $(".moi__label", stack);
+    gsap.from(stack, {
       y: 70, scale: 0.92, opacity: 0, duration: 1.4, ease: "expo.out",
-      scrollTrigger: { trigger: photo, start: "top 90%", once: true },
+      scrollTrigger: { trigger: stack, start: "top 90%", once: true },
     });
     if (!reduce) {
       gsap.fromTo($("img", photo), { yPercent: 0 }, {
         yPercent: -15, ease: "none",
-        scrollTrigger: { trigger: photo, start: "top bottom", end: "bottom top", scrub: true },
+        scrollTrigger: { trigger: stack, start: "top bottom", end: "bottom top", scrub: true },
       });
     }
-    if (finePointer && !reduce) {
-      const rx = gsap.quickTo(photo, "rotationY", { duration: 0.7, ease: "power3" });
-      const ry = gsap.quickTo(photo, "rotationX", { duration: 0.7, ease: "power3" });
-      gsap.set(photo, { transformPerspective: 900 });
-      photo.addEventListener("pointermove", (e) => {
-        const r = photo.getBoundingClientRect();
-        rx(((e.clientX - r.left) / r.width - 0.5) * 10);
-        ry(-((e.clientY - r.top) / r.height - 0.5) * 10);
+
+    // clic : la photo se décale sur le côté, les liens apparaissent derrière
+    let open = false;
+    gsap.set([label, ...links], { opacity: 0, x: 40 });
+    const toggle = (v) => {
+      open = typeof v === "boolean" ? v : !open;
+      photo.setAttribute("aria-expanded", open);
+      links.forEach((l) => (l.tabIndex = open ? 0 : -1));
+      gsap.to(photo, { xPercent: open ? -64 : 0, duration: 1.1, ease: "expo.inOut", overwrite: "auto" });
+      // la partie encore visible de la photo se recadre sur le visage
+      gsap.to($("img", photo), { scale: open ? 1.5 : 1, xPercent: open ? 37 : 0, transformOrigin: "45% 36%", duration: 1.1, ease: "expo.inOut" });
+      gsap.to([label, ...links], {
+        opacity: open ? 1 : 0, x: open ? 0 : 40, duration: open ? 0.8 : 0.35,
+        stagger: open ? 0.09 : 0, delay: open ? 0.35 : 0, ease: open ? "expo.out" : "power2.in", overwrite: "auto",
       });
-      photo.addEventListener("pointerleave", () => { rx(0); ry(0); });
-    }
+    };
+    photo.addEventListener("click", () => toggle());
+    document.addEventListener("pointerdown", (e) => { if (open && !e.target.closest(".moi__stack")) toggle(false); });
+    window.addEventListener("keydown", (e) => { if (e.key === "Escape" && open) toggle(false); });
   };
 
   /* ---------- Titres de section : mot qui monte + fleur qui tourne ---------- */
@@ -196,8 +216,6 @@
           scrollTrigger: { trigger: h, start: "top bottom", end: "bottom top", scrub: 0.6 },
         });
       }
-      fl.addEventListener("pointerenter", () => gsap.to(fl, { scale: 1.25, duration: 0.6, ease: "back.out(3)", overwrite: "auto" }));
-      fl.addEventListener("pointerleave", () => gsap.to(fl, { scale: 1, duration: 0.6, ease: "power3.out", overwrite: "auto" }));
     });
   };
 
@@ -333,7 +351,7 @@
     });
   };
 
-  /* ---------- Pied de page ---------- */
+  /* ---------- Pied de page + copie de l'email ---------- */
   const initFooter = () => {
     const lead = $(".foot__lead");
     SplitText.create(lead, {
@@ -341,7 +359,81 @@
       onSplit: (self) =>
         gsap.from(self.lines, { yPercent: 115, duration: 1.1, stagger: 0.1, ease: "expo.out", scrollTrigger: { trigger: lead, start: "top 92%", once: true } }),
     });
-    gsap.from(".foot__mail", { y: 30, opacity: 0, duration: 1.1, delay: 0.2, ease: "expo.out", scrollTrigger: { trigger: ".foot__mail", start: "top 98%", once: true } });
+    gsap.from(".foot__row, .foot__write", { y: 30, opacity: 0, duration: 1.1, delay: 0.2, stagger: 0.1, ease: "expo.out", scrollTrigger: { trigger: ".foot__row", start: "top 98%", once: true } });
+
+    const btn = $("#copy-mail"), state = $(".foot__state"), toast = $("#toast");
+    let timer = null;
+    const copy = async (text) => {
+      try { await navigator.clipboard.writeText(text); return true; } catch (_) {}
+      const ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;left:-9999px;top:0";
+      document.body.append(ta); ta.select();
+      let ok = false;
+      try { ok = document.execCommand("copy"); } catch (_) {}
+      ta.remove();
+      return ok;
+    };
+    btn.addEventListener("click", async () => {
+      const ok = await copy(btn.dataset.email);
+      const msg = ok ? "E-mail copié dans le presse-papiers" : "Copie impossible, écris-moi via « ou écrire directement »";
+      toast.textContent = msg;
+      state.textContent = ok ? "Copié !" : "Échec";
+      state.classList.add("is-on"); toast.classList.add("is-on");
+      gsap.fromTo($(".flower", btn), { rotation: 0, scale: 1 }, { rotation: 360, duration: 0.9, ease: "expo.out" });
+      clearTimeout(timer);
+      timer = setTimeout(() => { state.classList.remove("is-on"); toast.classList.remove("is-on"); }, 2200);
+    });
+  };
+
+  /* ---------- Barre de navigation ---------- */
+  const initNav = () => {
+    const nav = $("#nav"), burger = $(".burger"), menu = $("#menu");
+    // fond au scroll, masquée quand on descend, visible quand on remonte
+    let lastY = 0, hidden = false;
+    const onScroll = (y) => {
+      nav.classList.toggle("is-solid", y > 10);
+      const down = y > lastY && y > 200;
+      if (down !== hidden && !menu.classList.contains("is-open")) {
+        hidden = down;
+        gsap.to(nav, { yPercent: down ? -100 : 0, duration: 0.6, ease: "power3.out", overwrite: "auto" });
+      }
+      lastY = y;
+    };
+    if (lenis) lenis.on("scroll", (l) => onScroll(l.scroll));
+    else window.addEventListener("scroll", () => onScroll(window.scrollY), { passive: true });
+
+    // lien actif selon la section visible
+    const links = $$(".nav__link");
+    links.forEach((a) => {
+      const sec = $(a.getAttribute("href"));
+      ScrollTrigger.create({
+        trigger: sec, start: "top 55%", end: "bottom 55%",
+        onToggle: (self) => a.classList.toggle("is-active", self.isActive),
+      });
+    });
+
+    // menu mobile
+    const items = $$(".menu__list a", menu);
+    closeMenu = (after) => {
+      if (!menu.classList.contains("is-open")) { after && after(); return; }
+      menu.classList.remove("is-open");
+      burger.setAttribute("aria-expanded", "false");
+      burger.setAttribute("aria-label", "Ouvrir le menu");
+      gsap.to(items, { yPercent: 110, duration: 0.5, stagger: 0.04, ease: "power3.in" });
+      gsap.to(menu, { clipPath: "inset(0 0 100% 0)", duration: 0.7, delay: 0.15, ease: "expo.inOut", onComplete: () => { menu.hidden = true; lockScroll(false); after && after(); } });
+    };
+    const openMenu = () => {
+      menu.hidden = false; menu.classList.add("is-open");
+      burger.setAttribute("aria-expanded", "true");
+      burger.setAttribute("aria-label", "Fermer le menu");
+      lockScroll(true);
+      gsap.fromTo(menu, { clipPath: "inset(0 0 100% 0)" }, { clipPath: "inset(0 0 0% 0)", duration: 0.9, ease: "expo.inOut" });
+      gsap.fromTo(items, { yPercent: 110 }, { yPercent: 0, duration: 1, stagger: 0.07, delay: 0.3, ease: "expo.out" });
+      gsap.fromTo(".menu__foot", { opacity: 0 }, { opacity: 1, duration: 0.6, delay: 0.7 });
+    };
+    burger.addEventListener("click", () => (menu.classList.contains("is-open") ? closeMenu() : openMenu()));
+    window.addEventListener("keydown", (e) => { if (e.key === "Escape") closeMenu(); });
+    matchMedia("(min-width: 700px)").addEventListener("change", (m) => { if (m.matches && menu.classList.contains("is-open")) { menu.hidden = true; menu.classList.remove("is-open"); gsap.set(menu, { clearProps: "clipPath" }); burger.setAttribute("aria-expanded", "false"); lockScroll(false); } });
   };
 
   /* ---------- Tous les projets + visionneuse ---------- */
@@ -432,7 +524,7 @@
   const loader = $(".loader");
   const start = () => {
     loader.style.animation = "none";
-    initMoi(); initHeadings(); initProjects(); initMagnetic(); initParcours(); initFooter();
+    initNav(); initMoi(); initHeadings(); initProjects(); initMagnetic(); initParcours(); initFooter();
 
     const tl = gsap.timeline({ defaults: { ease: "expo.out" } });
     tl.to(".loader__flower", { rotation: 360, duration: 1, ease: "power3.inOut" })
@@ -440,6 +532,7 @@
       .to(loader, { yPercent: -100, duration: 0.95, ease: "expo.inOut" }, "-=0.05")
       .from(".logo", { y: -34, opacity: 0, duration: 1.1 }, "-=0.45")
       .from(".logo .flower", { rotation: -270, scale: 0, duration: 1.3, ease: "back.out(1.7)" }, "<0.1")
+      .from(".nav__list li, .burger", { y: -24, opacity: 0, duration: 0.9, stagger: 0.07 }, "<0.1")
       .from(heroFrame, { y: 60, scale: 0.94, opacity: 0, duration: 1.4 }, "-=0.9")
       .from($("img", slides[0]), { scale: 1.3, duration: 1.8 }, "<")
       .from(".hero__dots .dot", { scaleX: 0, opacity: 0, stagger: 0.08, duration: 0.9 }, "-=0.9")

@@ -13,5 +13,9 @@ python3 -m http.server 8000   # puis http://localhost:8000
 - Images : `assets/img/` (WebP). Logos d'origine : `assets/brand/`. La fleur est un SVG réutilisé (`#flower`).
 - Squircle : ajoute `data-squircle` à un élément, le rayon vient de son `border-radius` en px.
 
+## À renseigner
+- **CV** : dépose ton PDF dans `assets/cv-matthieu-bayle.pdf` (ou change le lien du bouton « Mon CV » dans `index.html`).
+- **LinkedIn** : remplace `https://www.linkedin.com/` par ton profil dans `.moi__links` (`index.html`).
+
 ## Publier
 Réglages du dépôt, Pages, branche à publier.
