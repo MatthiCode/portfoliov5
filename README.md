@@ -1,0 +1,17 @@
+# Matth, portfolio
+
+HTML + CSS + JS, sans build. GSAP, ScrollTrigger, SplitText, Lenis et squircle.js sont dans `vendor/`.
+
+```bash
+python3 -m http.server 8000   # puis http://localhost:8000
+```
+
+## Où modifier quoi
+- Textes, projets : `index.html` (cartes `.card`, hero `.slide`, email dans `.foot`).
+- Étapes du parcours (fleur) : tableau `PARCOURS` en haut de la section « Parcours » dans `js/main.js`.
+- Couleur : `--green` dans `css/style.css`. Tailles : `--u` (1 unité = 1 px de la maquette de 780 px).
+- Images : `assets/img/` (WebP). Logos d'origine : `assets/brand/`. La fleur est un SVG réutilisé (`#flower`).
+- Squircle : ajoute `data-squircle` à un élément, le rayon vient de son `border-radius` en px.
+
+## Publier
+Réglages du dépôt, Pages, branche à publier.
