@@ -245,7 +245,11 @@
     const badges = $$(".card__badge");
     const spinBadges = () => badges.forEach((b, i) => gsap.set(b, { rotation: rail.scrollLeft * 0.25 + i * 24 }));
     const pop = (btn) => {
-      gsap.fromTo($(".next__disc", btn), { scale: 0.7 }, { scale: 1, duration: 0.8, ease: "elastic.out(1, 0.45)" });
+      btn.classList.toggle("is-fire", false);
+      void btn.offsetWidth; // relance l'animation
+      btn.classList.toggle("is-fire", true);
+      setTimeout(() => btn.classList.toggle("is-fire", false), 900);
+      gsap.fromTo($(".next__disc", btn), { scale: 0.7 }, { scale: 1, duration: 0.9, ease: "elastic.out(1, 0.45)" });
     };
     nextBtn.addEventListener("click", () => pop(nextBtn));
     prevBtn.addEventListener("click", () => pop(prevBtn));
@@ -371,6 +375,22 @@
       onSplit: (self) =>
         gsap.from(self.lines, { yPercent: 115, duration: 1.1, stagger: 0.1, ease: "expo.out", scrollTrigger: { trigger: lead, start: "top 92%", once: true } }),
     });
+    const title = $(".foot__title");
+    SplitText.create(title, {
+      type: "lines", mask: "lines", autoSplit: true,
+      onSplit: (self) => gsap.from(self.lines, { yPercent: 115, duration: 1.2, stagger: 0.12, ease: "expo.out", scrollTrigger: { trigger: title, start: "top 92%", once: true } }),
+    });
+    gsap.from(".foot__col", { y: 40, opacity: 0, duration: 1, stagger: 0.1, ease: "expo.out", scrollTrigger: { trigger: ".foot__cols", start: "top 95%", once: true } });
+    // heure locale à Lannion
+    const clock = $("#clock");
+    const tick = () => {
+      try {
+        const t = new Intl.DateTimeFormat("fr-FR", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Paris" }).format(new Date());
+        clock.textContent = `Il est ${t} à Lannion`;
+      } catch (_) {}
+    };
+    tick(); setInterval(tick, 20000);
+    $("#to-top").addEventListener("click", () => (lenis ? lenis.scrollTo(0, { duration: 1.6 }) : window.scrollTo({ top: 0, behavior: "smooth" })));
     gsap.from(".foot__row, .foot__write", { y: 30, opacity: 0, duration: 1.1, delay: 0.2, stagger: 0.1, ease: "expo.out", scrollTrigger: { trigger: ".foot__row", start: "top 98%", once: true } });
 
     const btn = $("#copy-mail"), state = $(".foot__state"), toast = $("#toast");
@@ -533,6 +553,12 @@
     };
     if (lenis) lenis.on("scroll", (l) => onScroll(l.scroll));
     else window.addEventListener("scroll", () => onScroll(window.scrollY), { passive: true });
+
+    // sur le pied de page coloré, la nav prend la couleur du texte du pied de page
+    ScrollTrigger.create({
+      trigger: ".foot__panel", start: "top 40px", end: "bottom 40px",
+      onToggle: (self) => nav.classList.toggle("is-inverse", self.isActive),
+    });
 
     // lien actif selon la section visible
     const links = $$(".nav__link");
