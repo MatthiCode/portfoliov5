@@ -142,20 +142,32 @@ section[id], footer[id] { scroll-margin-top: var(--nav-h); }
 .slide.is-active { opacity: 1; visibility: visible; }
 .slide img { width: 100%; height: 100%; object-fit: cover; -webkit-user-drag: none; user-select: none; }
 .slide { will-change: transform; }
+/* indicateurs du hero : « liquid glass » (verre dépoli, reflets, lentille qui glisse comme un liquide) */
 .hero__dots {
-  position: absolute; left: 50%; bottom: calc(var(--u) * 15); z-index: 3;
-  transform: translateX(-50%); display: flex; gap: calc(var(--u) * 14);
+  position: absolute; left: 50%; bottom: calc(var(--u) * 16); z-index: 3;
+  transform: translateX(-50%); display: flex; gap: calc(var(--u) * 10); padding: 7px 9px; border-radius: 99px;
+  background: linear-gradient(135deg, rgba(255,255,255,.30), rgba(255,255,255,.08) 55%, rgba(255,255,255,.18));
+  -webkit-backdrop-filter: blur(14px) saturate(1.8) brightness(1.06); backdrop-filter: blur(14px) saturate(1.8) brightness(1.06);
+  border: 1px solid rgba(255,255,255,.38);
+  box-shadow: inset 0 1.5px 0 rgba(255,255,255,.75), inset 0 -1.5px 0 rgba(255,255,255,.22), inset 0 0 14px rgba(255,255,255,.14), 0 10px 28px -8px rgba(0,0,0,.35);
 }
-.dot { width: calc(var(--u) * 62); height: 22px; display: grid; align-items: center; }
+.lg-refract .hero__dots { -webkit-backdrop-filter: url(#lg) blur(8px) saturate(1.8) brightness(1.06); backdrop-filter: url(#lg) blur(8px) saturate(1.8) brightness(1.06); }
+.dots__lens {
+  position: absolute; left: 0; top: 4px; bottom: 4px; width: 0; border-radius: 99px; pointer-events: none;
+  background: linear-gradient(160deg, rgba(255,255,255,.55), rgba(255,255,255,.14) 60%, rgba(255,255,255,.3));
+  -webkit-backdrop-filter: blur(6px) saturate(2) brightness(1.15); backdrop-filter: blur(6px) saturate(2) brightness(1.15);
+  box-shadow: inset 0 1.5px 0 rgba(255,255,255,.9), inset 0 -2px 3px rgba(255,255,255,.35), 0 3px 10px -2px rgba(0,0,0,.28);
+}
+.dot { position: relative; z-index: 1; width: calc(var(--u) * 54); height: 22px; display: grid; align-items: center; }
 .dot i {
-  display: block; height: max(4px, calc(var(--u) * 5)); border-radius: 99px;
-  background: rgba(255,255,255,.72); position: relative; overflow: hidden;
+  display: block; height: max(4px, calc(var(--u) * 4.5)); margin-inline: 8px; border-radius: 99px;
+  background: rgba(255,255,255,.55); position: relative; overflow: hidden;
 }
 .dot i::after {
-  content: ""; position: absolute; inset: 0; background: var(--accent);
+  content: ""; position: absolute; inset: 0; background: #fff;
   transform: scaleX(var(--p, 0)); transform-origin: left;
 }
-.dot:hover i { background: #fff; }
+.dot:hover i { background: rgba(255,255,255,.85); }
 
 /* ---------- Titres ---------- */
 .h2 {
