@@ -128,8 +128,6 @@
   };
 
   dots.forEach((d, i) => d.addEventListener("click", () => go(i)));
-  heroFrame.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") progress && progress.pause(); });
-  heroFrame.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") progress && !busy && progress.resume(); });
   document.addEventListener("visibilitychange", () => {
     if (!progress) return;
     document.hidden ? progress.pause() : progress.resume();
