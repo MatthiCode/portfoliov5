@@ -86,7 +86,8 @@
     box.prepend(lens);
     let at = -1;
     const move = (i, instant) => {
-      const b = btns[i], x = b.offsetLeft - 3, w = b.offsetWidth + 6;
+      // au repos la lentille est un rond parfait (largeur = hauteur), centré sur la pastille
+      const b = btns[i], w = lens.offsetHeight || 32, x = b.offsetLeft + b.offsetWidth / 2 - w / 2;
       if (instant || at < 0 || reduce) { gsap.killTweensOf(lens); gsap.set(lens, { x, width: w, scaleY: 1 }); at = i; return; }
       if (i === at) return;
       at = i;
