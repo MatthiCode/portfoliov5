@@ -119,11 +119,18 @@ html.lenis, html.lenis body { height: auto; }
 }
 .nav__link:hover { background: var(--tint); }
 .nav__cta { margin-left: calc(var(--u) * 6); min-height: 38px; padding: 0 calc(var(--u) * 16); }
-.burger { display: none; margin-left: 0; width: 44px; height: 44px; margin-right: -8px; position: relative; }
-.burger span { position: absolute; left: 11px; right: 11px; height: 2.5px; border-radius: 2px; background: var(--ink); transition: transform .5s var(--ease), top .5s var(--ease); }
-.burger span:first-child { top: 17px; } .burger span:last-child { top: 25px; }
-.burger[aria-expanded="true"] span:first-child { top: 21px; transform: rotate(45deg); }
-.burger[aria-expanded="true"] span:last-child { top: 21px; transform: rotate(-45deg); }
+/* bouton du menu mobile : un rond de verre (même matière que la capsule de la nav) */
+.burger {
+  display: none; margin-left: 0; width: 46px; height: 46px; margin-right: 0; position: relative; border-radius: 50%;
+  background: linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,255,255,.18)), rgba(var(--deep), .06);
+  -webkit-backdrop-filter: blur(10px) saturate(1.6); backdrop-filter: blur(10px) saturate(1.6);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.6), inset 0 1.5px 1px rgba(255,255,255,.9), inset 0 -2px 4px rgba(var(--deep), .08), 0 10px 24px -12px rgba(var(--deep), .4);
+  transition: background-color .4s, box-shadow .4s; /* pas de transition sur transform : GSAP l'anime à l'entrée */
+}
+.burger span { position: absolute; left: 13px; right: 13px; height: 2.5px; border-radius: 2px; background: var(--ink); transition: transform .5s var(--ease), top .5s var(--ease), background-color .4s; }
+.burger span:first-child { top: 18px; } .burger span:last-child { top: 26px; }
+.burger[aria-expanded="true"] span:first-child { top: 22px; transform: rotate(45deg); }
+.burger[aria-expanded="true"] span:last-child { top: 22px; transform: rotate(-45deg); }
 @media (max-width: 699px) {
   .nav { display: none; }
   .burger { display: block; }
@@ -478,6 +485,7 @@ section[id], footer[id] { scroll-margin-top: var(--nav-h); }
 .top.is-inverse { color: var(--on-accent); }
 .top.is-inverse .mascot { color: var(--on-accent); }
 .top.is-inverse .burger span { background: var(--on-accent); }
+.top.is-inverse .burger { background: rgba(255,255,255,.12); box-shadow: inset 0 0 0 1px rgba(255,255,255,.3), inset 0 1.5px 1px rgba(255,255,255,.35), 0 10px 24px -12px rgba(var(--deep), .5); }
 .top.is-inverse .nav__list { background: rgba(255,255,255,.12); box-shadow: inset 0 0 0 1px rgba(255,255,255,.3), inset 0 1.5px 1px rgba(255,255,255,.35), 0 10px 24px -12px rgba(var(--deep), .5); }
 .top.is-inverse .nav__list .rail__lens { background: linear-gradient(160deg, rgba(255,255,255,.34), rgba(255,255,255,.14)); box-shadow: inset 0 0 0 1px rgba(255,255,255,.45), inset 0 1.5px 1px rgba(255,255,255,.5), 0 6px 14px -4px rgba(var(--deep), .45); }
 .top.is-inverse .nav__link:hover, .top.is-inverse .theme__btn:hover { background: color-mix(in srgb, var(--on-accent) 20%, transparent); }
