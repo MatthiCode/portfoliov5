@@ -100,13 +100,21 @@ html.lenis, html.lenis body { height: auto; }
   transition: background-color .4s, box-shadow .4s;
 }
 .top__in { height: 100%; max-width: var(--maxw); margin-inline: auto; padding-inline: var(--pad); display: flex; align-items: center; gap: calc(var(--u) * 44); }
-.logo { display: inline-flex; align-items: baseline; font-size: calc(var(--u) * 24); font-weight: 900; letter-spacing: -0.06em; line-height: 1; }
+/* le logo est posé sur une pastille de verre pour rester lisible sur les photos du hero */
+.logo {
+  display: inline-flex; align-items: center; height: 46px; padding: 0 18px; border-radius: 99px;
+  font-size: calc(var(--u) * 24); font-weight: 900; letter-spacing: -0.06em; line-height: 1;
+  background: linear-gradient(180deg, rgba(255,255,255,.84), rgba(255,255,255,.62)), rgba(var(--deep), .06);
+  -webkit-backdrop-filter: blur(10px) saturate(1.6); backdrop-filter: blur(10px) saturate(1.6);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.6), inset 0 1.5px 1px rgba(255,255,255,.9), inset 0 -2px 4px rgba(var(--deep), .08), 0 10px 24px -12px rgba(var(--deep), .4);
+  transition: background-color .4s, box-shadow .4s;
+}
 .logo .mascot { width: 0.8em; margin: 0 0.02em 0 0.01em; align-self: center; position: relative; top: 0.02em; }
 /* la liste de liens est une capsule de verre, comme les pastilles (voir .rail__dots) */
 .nav__list {
   position: relative; display: flex; align-items: center; gap: calc(var(--u) * 4); padding: 4px;
   border-radius: 99px;
-  background: linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,255,255,.18)), rgba(var(--deep), .06);
+  background: linear-gradient(180deg, rgba(255,255,255,.84), rgba(255,255,255,.62)), rgba(var(--deep), .06);
   -webkit-backdrop-filter: blur(10px) saturate(1.6); backdrop-filter: blur(10px) saturate(1.6);
   box-shadow: inset 0 0 0 1px rgba(255,255,255,.6), inset 0 1.5px 1px rgba(255,255,255,.9), inset 0 -2px 4px rgba(var(--deep), .08), 0 10px 24px -12px rgba(var(--deep), .4);
 }
@@ -122,7 +130,7 @@ html.lenis, html.lenis body { height: auto; }
 /* bouton du menu mobile : un rond de verre (même matière que la capsule de la nav) */
 .burger {
   display: none; margin-left: 0; width: 46px; height: 46px; margin-right: 0; position: relative; border-radius: 50%;
-  background: linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,255,255,.18)), rgba(var(--deep), .06);
+  background: linear-gradient(180deg, rgba(255,255,255,.84), rgba(255,255,255,.62)), rgba(var(--deep), .06);
   -webkit-backdrop-filter: blur(10px) saturate(1.6); backdrop-filter: blur(10px) saturate(1.6);
   box-shadow: inset 0 0 0 1px rgba(255,255,255,.6), inset 0 1.5px 1px rgba(255,255,255,.9), inset 0 -2px 4px rgba(var(--deep), .08), 0 10px 24px -12px rgba(var(--deep), .4);
   transition: background-color .4s, box-shadow .4s; /* pas de transition sur transform : GSAP l'anime à l'entrée */
@@ -141,17 +149,17 @@ html.lenis, html.lenis body { height: auto; }
 .menu__list a { display: inline-block; font-size: clamp(44px, 14vw, 72px); font-weight: 800; letter-spacing: -0.055em; line-height: 1.05; }
 .menu__list li { overflow: hidden; }
 .menu__foot { margin-top: 40px; font-size: 15px; font-weight: 800; }
-main { padding-top: var(--nav-h); overflow-x: clip; }
+main { overflow-x: clip; } /* pas de marge en haut : le hero passe sous la barre de navigation */
 section[id], footer[id] { scroll-margin-top: var(--nav-h); }
 
 /* ---------- Hero ---------- */
 /* l'image du hero prend toute la largeur de la page, de bord à bord */
 .hero { width: 100%; }
+/* plein écran : l'image couvre toute la fenêtre, la barre de navigation flotte par-dessus */
 .hero__frame {
   position: relative; overflow: hidden; background: #eee;
-  aspect-ratio: 2 / 1; max-height: 88svh; width: 100%; touch-action: pan-y;
+  height: 100vh; height: 100svh; min-height: 420px; width: 100%; touch-action: pan-y;
 }
-@media (max-width: 699px) { .hero__frame { aspect-ratio: 5 / 4; } }
 .slide { position: absolute; inset: 0; display: block; opacity: 0; visibility: hidden; }
 .slide.is-active { opacity: 1; visibility: visible; }
 .slide img { width: 100%; height: 100%; object-fit: cover; -webkit-user-drag: none; user-select: none; }
@@ -448,8 +456,14 @@ section[id], footer[id] { scroll-margin-top: var(--nav-h); }
 
 /* ---------- Choix de la couleur ---------- */
 .theme { position: relative; margin-left: auto; }
-.theme__btn { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; transition: background-color .3s; }
-.theme__btn:hover, .theme__btn[aria-expanded="true"] { background: var(--tint); }
+.theme__btn {
+  width: 46px; height: 46px; display: grid; place-items: center; border-radius: 50%;
+  background: linear-gradient(180deg, rgba(255,255,255,.84), rgba(255,255,255,.62)), rgba(var(--deep), .06);
+  -webkit-backdrop-filter: blur(10px) saturate(1.6); backdrop-filter: blur(10px) saturate(1.6);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.6), inset 0 1.5px 1px rgba(255,255,255,.9), inset 0 -2px 4px rgba(var(--deep), .08), 0 10px 24px -12px rgba(var(--deep), .4);
+  transition: background-color .3s, box-shadow .4s;
+}
+.theme__btn:hover, .theme__btn[aria-expanded="true"] { background: linear-gradient(180deg, rgba(255,255,255,.85), rgba(255,255,255,.45)), rgba(var(--deep), .06); }
 .theme__btn .mascot { width: 26px; }
 .theme__pop {
   position: absolute; right: 0; top: calc(100% + 8px); width: max-content; max-width: 86vw; padding: 16px 18px 14px;
@@ -486,6 +500,7 @@ section[id], footer[id] { scroll-margin-top: var(--nav-h); }
 .top.is-inverse { color: var(--on-accent); }
 .top.is-inverse .mascot { color: var(--on-accent); }
 .top.is-inverse .burger span { background: var(--on-accent); }
+.top.is-inverse .logo, .top.is-inverse .theme__btn { background: rgba(255,255,255,.12); box-shadow: inset 0 0 0 1px rgba(255,255,255,.3), inset 0 1.5px 1px rgba(255,255,255,.35), 0 10px 24px -12px rgba(var(--deep), .5); }
 .top.is-inverse .burger { background: rgba(255,255,255,.12); box-shadow: inset 0 0 0 1px rgba(255,255,255,.3), inset 0 1.5px 1px rgba(255,255,255,.35), 0 10px 24px -12px rgba(var(--deep), .5); }
 .top.is-inverse .nav__list { background: rgba(255,255,255,.12); box-shadow: inset 0 0 0 1px rgba(255,255,255,.3), inset 0 1.5px 1px rgba(255,255,255,.35), 0 10px 24px -12px rgba(var(--deep), .5); }
 .top.is-inverse .nav__list .rail__lens { background: linear-gradient(160deg, rgba(255,255,255,.34), rgba(255,255,255,.14)); box-shadow: inset 0 0 0 1px rgba(255,255,255,.45), inset 0 1.5px 1px rgba(255,255,255,.5), 0 6px 14px -4px rgba(var(--deep), .45); }
