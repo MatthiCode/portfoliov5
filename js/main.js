@@ -83,7 +83,7 @@
   const slides = $$(".slide", heroFrame);
   const dots = $$(".dot", heroFrame);
   const SLIDE_TIME = 5.5;
-  const dotsBox = $(".hero__dots", heroFrame), lens = $(".dots__lens", heroFrame);
+  const dotsBox = $(".hero__dots", heroFrame), lens = $(".dots__lens", heroFrame), glass = $(".hero__glass", heroFrame);
   if (window.CSS && CSS.supports && CSS.supports("backdrop-filter", "url(#lg)") && /Chrome\//.test(navigator.userAgent)) {
     document.documentElement.classList.add("lg-refract");
   }
@@ -127,6 +127,20 @@
     gsap.set(imgTo, { xPercent: -dir * 40, scale: 1.12 });
     gsap.set(from, { zIndex: 1 });
     const ease = "power3.inOut", d = 1.1;
+    // vague de verre liquide : elle suit le bord de la nouvelle image, s'étire et déforme ce qu'elle traverse
+    if (!reduce) {
+      const W = heroFrame.offsetWidth, bw = Math.max(150, W * 0.2), prog = { p: 0 };
+      const disp = $("#lg-wave feDisplacementMap");
+      gsap.to(prog, {
+        p: 1, duration: d, ease,
+        onUpdate: () => {
+          const k = Math.sin(Math.PI * prog.p), edge = dir > 0 ? W * (1 - prog.p) : W * prog.p, w = bw * (1 + 0.7 * k);
+          gsap.set(glass, { x: edge - w / 2, width: w, opacity: Math.min(1, k * 1.8) });
+          disp && disp.setAttribute("scale", String(Math.round(90 * k)));
+        },
+        onComplete: () => { gsap.set(glass, { opacity: 0 }); disp && disp.setAttribute("scale", "0"); },
+      });
+    }
     gsap.timeline({
       onComplete: () => {
         gsap.set(from, { opacity: 0, visibility: "hidden", clearProps: "zIndex,transform" });
