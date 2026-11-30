@@ -83,7 +83,7 @@
   const slides = $$(".slide", heroFrame);
   const dots = $$(".dot", heroFrame);
   const SLIDE_TIME = 5.5;
-  const dotsBox = $(".hero__dots", heroFrame), lens = $(".dots__lens", heroFrame), glass = $(".hero__glass", heroFrame);
+  const dotsBox = $(".hero__dots", heroFrame), lens = $(".dots__lens", heroFrame);
   if (window.CSS && CSS.supports && CSS.supports("backdrop-filter", "url(#lg)") && /Chrome\//.test(navigator.userAgent)) {
     document.documentElement.classList.add("lg-refract");
   }
@@ -127,20 +127,6 @@
     gsap.set(imgTo, { xPercent: -dir * 40, scale: 1.12 });
     gsap.set(from, { zIndex: 1 });
     const ease = "power3.inOut", d = 1.1;
-    // vague de verre liquide : elle suit le bord de la nouvelle image, s'étire et déforme ce qu'elle traverse
-    if (!reduce) {
-      const W = heroFrame.offsetWidth, bw = Math.max(150, W * 0.2), prog = { p: 0 };
-      const disp = $("#lg-wave feDisplacementMap");
-      gsap.to(prog, {
-        p: 1, duration: d, ease,
-        onUpdate: () => {
-          const k = Math.sin(Math.PI * prog.p), edge = dir > 0 ? W * (1 - prog.p) : W * prog.p, w = bw * (1 + 0.7 * k);
-          gsap.set(glass, { x: edge - w / 2, width: w, opacity: Math.min(1, k * 1.8) });
-          disp && disp.setAttribute("scale", String(Math.round(90 * k)));
-        },
-        onComplete: () => { gsap.set(glass, { opacity: 0 }); disp && disp.setAttribute("scale", "0"); },
-      });
-    }
     gsap.timeline({
       onComplete: () => {
         gsap.set(from, { opacity: 0, visibility: "hidden", clearProps: "zIndex,transform" });
@@ -274,7 +260,49 @@
     prevBtn.addEventListener("click", () => step(-1));
     const badges = $$(".card__badge");
     const spinBadges = () => badges.forEach((b, i) => gsap.set(b, { rotation: rail.scrollLeft * 0.25 + i * 24 }));
-    rail.addEventListener("scroll", () => { updateEnd(); spinBadges(); }, { passive: true });
+    // contour « liquid glass » : sur le projet sélectionné seulement, il glisse vers la nouvelle carte quand on change
+    const frame = document.createElement("span");
+    frame.className = "cards__glass";
+    frame.setAttribute("aria-hidden", "true");
+    rail.append(frame);
+    let sel = -1;
+    const box = (i) => {
+      const m = $(".card__media", cards[i]);
+      return { x: cards[i].offsetLeft + m.offsetLeft, y: cards[i].offsetTop + m.offsetTop, w: m.offsetWidth, h: m.offsetHeight };
+    };
+    const visible = (i) => {
+      const l = cards[i].offsetLeft, r = l + cards[i].offsetWidth, vl = rail.scrollLeft, vr = vl + rail.clientWidth;
+      return Math.max(0, Math.min(r, vr) - Math.max(l, vl));
+    };
+    const pick = () => {
+      if (rail.scrollLeft + rail.clientWidth >= rail.scrollWidth - 4) return cards.length - 1;
+      let best = 0;
+      cards.forEach((_, i) => { if (visible(i) > visible(best) + 1) best = i; });
+      if (sel >= 0 && visible(best) - visible(sel) < 24) return sel; // petite marge pour éviter les allers-retours
+      return best;
+    };
+    const select = (i, instant) => {
+      const b = box(i);
+      if (instant || sel < 0 || reduce) {
+        gsap.killTweensOf(frame);
+        gsap.set(frame, { x: b.x, y: b.y, width: b.w, height: b.h });
+        sel = i;
+        return;
+      }
+      if (i === sel) return;
+      sel = i;
+      const x0 = gsap.getProperty(frame, "x"), w0 = gsap.getProperty(frame, "width");
+      gsap.killTweensOf(frame);
+      // le verre s'étire jusqu'à la nouvelle carte puis se resserre dessus
+      gsap.timeline()
+        .to(frame, { x: Math.min(x0, b.x), width: Math.abs(b.x - x0) + Math.max(w0, b.w), y: b.y, height: b.h, duration: 0.32, ease: "power2.out" })
+        .to(frame, { x: b.x, width: b.w, duration: 0.95, ease: "elastic.out(1, 0.55)" });
+    };
+    const refresh = () => select(pick(), false);
+    select(pick(), true);
+    window.addEventListener("resize", () => select(pick(), true));
+    ScrollTrigger.create({ trigger: ".rail", start: "top 88%", once: true, onEnter: () => gsap.to(frame, { opacity: 1, duration: 0.8, delay: 1.2 }) });
+    rail.addEventListener("scroll", () => { updateEnd(); spinBadges(); refresh(); }, { passive: true });
     window.addEventListener("resize", updateEnd);
     updateEnd();
 
