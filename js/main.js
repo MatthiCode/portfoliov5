@@ -83,21 +83,9 @@
   const slides = $$(".slide", heroFrame);
   const dots = $$(".dot", heroFrame);
   const SLIDE_TIME = 5.5;
-  const dotsBox = $(".hero__dots", heroFrame), lens = $(".dots__lens", heroFrame);
   if (window.CSS && CSS.supports && CSS.supports("backdrop-filter", "url(#lg)") && /Chrome\//.test(navigator.userAgent)) {
     document.documentElement.classList.add("lg-refract");
   }
-  // la lentille de verre glisse sous le point actif et s'étire comme un liquide
-  const lensTarget = (i) => ({ x: dots[i].offsetLeft + 2, w: dots[i].offsetWidth - 4 });
-  const moveLens = (i, instant) => {
-    const t = lensTarget(i);
-    if (instant || reduce) { gsap.set(lens, { x: t.x, width: t.w }); return; }
-    const x0 = gsap.getProperty(lens, "x"), w0 = gsap.getProperty(lens, "width");
-    gsap.killTweensOf(lens);
-    gsap.timeline()
-      .to(lens, { x: Math.min(x0, t.x), width: Math.abs(t.x - x0) + Math.max(w0, t.w), duration: 0.3, ease: "power2.out" })
-      .to(lens, { x: t.x, width: t.w, duration: 0.9, ease: "elastic.out(1, 0.55)" });
-  };
   let cur = 0, busy = false, progress = null;
 
   const startProgress = () => {
@@ -121,7 +109,6 @@
       d.setAttribute("aria-selected", i === n);
       d.firstElementChild.style.setProperty("--p", 0);
     });
-    moveLens(n);
     const imgTo = $("img", to), imgFrom = $("img", from);
     gsap.set(to, { opacity: 1, visibility: "visible", zIndex: 2, xPercent: dir * 100 });
     gsap.set(imgTo, { xPercent: -dir * 40, scale: 1.12 });
@@ -260,49 +247,7 @@
     prevBtn.addEventListener("click", () => step(-1));
     const badges = $$(".card__badge");
     const spinBadges = () => badges.forEach((b, i) => gsap.set(b, { rotation: rail.scrollLeft * 0.25 + i * 24 }));
-    // contour « liquid glass » : sur le projet sélectionné seulement, il glisse vers la nouvelle carte quand on change
-    const frame = document.createElement("span");
-    frame.className = "cards__glass";
-    frame.setAttribute("aria-hidden", "true");
-    rail.append(frame);
-    let sel = -1;
-    const box = (i) => {
-      const m = $(".card__media", cards[i]);
-      return { x: cards[i].offsetLeft + m.offsetLeft, y: cards[i].offsetTop + m.offsetTop, w: m.offsetWidth, h: m.offsetHeight };
-    };
-    const visible = (i) => {
-      const l = cards[i].offsetLeft, r = l + cards[i].offsetWidth, vl = rail.scrollLeft, vr = vl + rail.clientWidth;
-      return Math.max(0, Math.min(r, vr) - Math.max(l, vl));
-    };
-    const pick = () => {
-      if (rail.scrollLeft + rail.clientWidth >= rail.scrollWidth - 4) return cards.length - 1;
-      let best = 0;
-      cards.forEach((_, i) => { if (visible(i) > visible(best) + 1) best = i; });
-      if (sel >= 0 && visible(best) - visible(sel) < 24) return sel; // petite marge pour éviter les allers-retours
-      return best;
-    };
-    const select = (i, instant) => {
-      const b = box(i);
-      if (instant || sel < 0 || reduce) {
-        gsap.killTweensOf(frame);
-        gsap.set(frame, { x: b.x, y: b.y, width: b.w, height: b.h });
-        sel = i;
-        return;
-      }
-      if (i === sel) return;
-      sel = i;
-      const x0 = gsap.getProperty(frame, "x"), w0 = gsap.getProperty(frame, "width");
-      gsap.killTweensOf(frame);
-      // le verre s'étire jusqu'à la nouvelle carte puis se resserre dessus
-      gsap.timeline()
-        .to(frame, { x: Math.min(x0, b.x), width: Math.abs(b.x - x0) + Math.max(w0, b.w), y: b.y, height: b.h, duration: 0.32, ease: "power2.out" })
-        .to(frame, { x: b.x, width: b.w, duration: 0.95, ease: "elastic.out(1, 0.55)" });
-    };
-    const refresh = () => select(pick(), false);
-    select(pick(), true);
-    window.addEventListener("resize", () => select(pick(), true));
-    ScrollTrigger.create({ trigger: ".rail", start: "top 88%", once: true, onEnter: () => gsap.to(frame, { opacity: 1, duration: 0.8, delay: 1.2 }) });
-    rail.addEventListener("scroll", () => { updateEnd(); spinBadges(); refresh(); }, { passive: true });
+    rail.addEventListener("scroll", () => { updateEnd(); spinBadges(); }, { passive: true });
     window.addEventListener("resize", updateEnd);
     updateEnd();
 
@@ -785,10 +730,9 @@
       .from(heroFrame, { y: 60, scale: 0.94, opacity: 0, duration: 1.4 }, "-=0.9")
       .from($("img", slides[0]), { scale: 1.3, duration: 1.8 }, "<")
       .from(".hero__dots .dot", { scaleX: 0, opacity: 0, stagger: 0.08, duration: 0.9 }, "-=0.9")
-      .add(() => { loader.remove(); startProgress(); ScrollTrigger.refresh(); moveLens(cur, true); }, "-=0.2");
+      .add(() => { loader.remove(); startProgress(); ScrollTrigger.refresh(); }, "-=0.2");
   };
 
-  window.addEventListener("resize", () => moveLens(cur, true));
   const heroImg = $("img", slides[0]);
   Promise.race([
     Promise.all([document.fonts.ready, heroImg.decode ? heroImg.decode().catch(() => {}) : Promise.resolve()]),
