@@ -94,9 +94,11 @@ html.lenis, html.lenis body { height: auto; }
 }
 
 /* ---------- Barre de navigation ---------- */
-:root { --nav-h: calc(var(--u) * 58); }
+:root { --nav-gap: 0px; --nav-h: calc(var(--u) * 58 + var(--nav-gap)); } /* --nav-gap : espace ajouté entre le haut de l'écran et la barre */
+@media (max-width: 999px) { :root { --nav-gap: 14px; } }
+@media (max-width: 699px) { :root { --nav-gap: 18px; } }
 .top {
-  position: fixed; top: 0; left: 0; right: 0; z-index: 55; height: var(--nav-h);
+  position: fixed; top: 0; left: 0; right: 0; z-index: 55; height: var(--nav-h); padding-top: var(--nav-gap);
   transition: background-color .4s, box-shadow .4s;
 }
 .top__in { height: 100%; max-width: var(--maxw); margin-inline: auto; padding-inline: var(--pad); display: flex; align-items: center; gap: calc(var(--u) * 44); }
