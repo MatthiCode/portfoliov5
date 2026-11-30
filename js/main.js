@@ -109,25 +109,20 @@
       d.setAttribute("aria-selected", i === n);
       d.firstElementChild.style.setProperty("--p", 0);
     });
-    const imgTo = $("img", to), imgFrom = $("img", from);
+    // slide classique : les deux images glissent ensemble, ça freine en douceur à l'arrivée
     gsap.set(to, { opacity: 1, visibility: "visible", zIndex: 2, xPercent: dir * 100 });
-    gsap.set(imgTo, { xPercent: -dir * 40, scale: 1.12 });
     gsap.set(from, { zIndex: 1 });
-    const ease = "power3.inOut", d = 1.1;
+    const ease = "power3.out", d = 1.1;
     gsap.timeline({
       onComplete: () => {
         gsap.set(from, { opacity: 0, visibility: "hidden", clearProps: "zIndex,transform" });
-        gsap.set(imgFrom, { clearProps: "transform" });
         gsap.set(to, { clearProps: "zIndex,transform" });
-        gsap.set(imgTo, { clearProps: "transform" });
         from.classList.remove("is-active"); to.classList.add("is-active");
         cur = n; busy = false; startProgress();
       },
     })
       .to(to, { xPercent: 0, duration: d, ease }, 0)
-      .to(imgTo, { xPercent: 0, scale: 1, duration: d + 0.2, ease }, 0)
-      .to(from, { xPercent: -dir * 28, duration: d, ease }, 0)
-      .to(imgFrom, { xPercent: dir * 14, duration: d, ease }, 0);
+      .to(from, { xPercent: -dir * 100, duration: d, ease }, 0);
   };
 
   dots.forEach((d, i) => d.addEventListener("click", () => go(i)));
