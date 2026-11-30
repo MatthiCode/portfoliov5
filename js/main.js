@@ -425,6 +425,7 @@
   };
 
   /* ---------- Pied de page + copie de l'email ---------- */
+  let persoCelebrate = null; // défini dans initPerso : le personnage saute et lève les bras quand l'e-mail est copié
   const initFooter = () => {
     const lead = $(".foot__lead");
     SplitText.create(lead, {
@@ -500,6 +501,7 @@
       state.textContent = ok ? "Copié !" : "Échec";
       state.classList.add("is-on"); toast.classList.add("is-on");
       gsap.fromTo($(".flower", btn), { rotation: 0, scale: 1 }, { rotation: 360, duration: 0.9, ease: "expo.out" });
+      if (ok && persoCelebrate) persoCelebrate();
       // sur écran tactile (pas de survol), le second bouton sort au toucher
       setDrop(true);
       clearTimeout(timer);
@@ -618,6 +620,30 @@
       const dx = e.clientX - (r.left + r.width / 2);
       tilt(Math.max(-12, Math.min(12, dx / 40)));
     }, { passive: true });
+    // e-mail copié : il s'accroupit, saute en levant les bras, les agite en l'air puis les rabaisse
+    const armL = $(".perso__arm--l", perso), armR = $(".perso__arm--r", perso);
+    gsap.set(armL, { svgOrigin: "15 102" }); // les bras pivotent aux épaules
+    gsap.set(armR, { svgOrigin: "96 102" });
+    persoCelebrate = () => {
+      if (reduce || spinning) return;
+      spinning = true;
+      const UP = 135; // bras en « V », écartés de la tête
+      const joints = $$(".perso__joint", perso);
+      gsap.timeline({
+        onComplete: () => { gsap.set([armL, armR, head], { rotation: 0 }); gsap.set(perso, { y: 0, scaleY: 1 }); gsap.set(joints, { opacity: 0 }); spinning = false; },
+      })
+        .set(joints, { opacity: 1 }, 0)
+        .to(perso, { scaleY: 0.93, transformOrigin: "50% 100%", duration: 0.16, ease: "power2.out" })          // il s'accroupit
+        .to(perso, { y: -56, scaleY: 1.05, duration: 0.34, ease: "power2.out" })                               // il saute
+        .to(armL, { rotation: UP, duration: 0.4, ease: "power3.out" }, "<")                                    // et lève les bras
+        .to(armR, { rotation: -UP, duration: 0.4, ease: "power3.out" }, "<")
+        .to(perso, { y: 0, scaleY: 1, duration: 0.75, ease: "bounce.out" }, ">-0.0")                           // il retombe
+        .to(armL, { rotation: UP - 12, duration: 0.2, yoyo: true, repeat: 5, ease: "sine.inOut" }, "<0.1")     // il agite les bras
+        .to(armR, { rotation: -(UP - 12), duration: 0.2, yoyo: true, repeat: 5, ease: "sine.inOut" }, "<")
+        .to(head, { rotation: 8, svgOrigin: neck, duration: 0.22, yoyo: true, repeat: 5, ease: "sine.inOut" }, "<")
+        .to([armL, armR], { rotation: 0, duration: 0.7, ease: "power2.inOut" }, "+=0.15")                     // puis les rabaisse
+        .to(joints, { opacity: 0, duration: 0.25 }, ">-0.25");
+    };
     // clic : il saute et fait tourner sa tête
     btn.addEventListener("click", () => {
       if (spinning) return;
