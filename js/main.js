@@ -78,6 +78,28 @@
     $$(".btn").forEach((b) => b.addEventListener("pointerenter", () => setState("hide")));
   }
 
+  /* ---------- Pastilles « liquid glass » : la lentille glisse sous la pastille active (hero et projets) ---------- */
+  const glassDots = (box, btns) => {
+    const lens = document.createElement("span");
+    lens.className = "rail__lens";
+    lens.setAttribute("aria-hidden", "true");
+    box.prepend(lens);
+    let at = -1;
+    const move = (i, instant) => {
+      const b = btns[i], x = b.offsetLeft - 3, w = b.offsetWidth + 6;
+      if (instant || at < 0 || reduce) { gsap.killTweensOf(lens); gsap.set(lens, { x, width: w, scaleY: 1 }); at = i; return; }
+      if (i === at) return;
+      at = i;
+      const x0 = gsap.getProperty(lens, "x"), w0 = gsap.getProperty(lens, "width");
+      gsap.killTweensOf(lens);
+      // la lentille s'étire et s'aplatit jusqu'à la nouvelle pastille, puis se resserre comme une goutte
+      gsap.timeline()
+        .to(lens, { x: Math.min(x0, x), width: Math.abs(x - x0) + Math.max(w0, w), scaleY: 0.82, duration: 0.3, ease: "power2.out" })
+        .to(lens, { x, width: w, scaleY: 1, duration: 0.95, ease: "elastic.out(1, 0.55)" });
+    };
+    return { move, current: () => at };
+  };
+
   /* ---------- Hero : carrousel ---------- */
   const heroFrame = $(".hero__frame");
   const slides = $$(".slide", heroFrame);
@@ -86,16 +108,15 @@
   if (window.CSS && CSS.supports && CSS.supports("backdrop-filter", "url(#lg)") && /Chrome\//.test(navigator.userAgent)) {
     document.documentElement.classList.add("lg-refract");
   }
+  const heroGlass = glassDots($(".hero__dots", heroFrame), dots);
   let cur = 0, busy = false, progress = null;
+  heroGlass.move(0, true);
+  ["resize", "load"].forEach((t) => window.addEventListener(t, () => heroGlass.move(cur, true)));
 
   const startProgress = () => {
     if (reduce) return;
     progress && progress.kill();
-    dots.forEach((d, i) => d.firstElementChild.style.setProperty("--p", i === cur ? 0 : 0));
-    progress = gsap.to(dots[cur].firstElementChild, {
-      "--p": 1, duration: SLIDE_TIME, ease: "none",
-      onComplete: () => go((cur + 1) % slides.length),
-    });
+    progress = gsap.to({}, { duration: SLIDE_TIME, onComplete: () => go((cur + 1) % slides.length) });
   };
 
   const go = (n, forcedDir) => {
@@ -107,8 +128,8 @@
     dots.forEach((d, i) => {
       d.classList.toggle("is-active", i === n);
       d.setAttribute("aria-selected", i === n);
-      d.firstElementChild.style.setProperty("--p", 0);
     });
+    heroGlass.move(n);
     // slide classique : les deux images glissent ensemble, ça freine en douceur à l'arrivée
     gsap.set(to, { opacity: 1, visibility: "visible", zIndex: 2, xPercent: dir * 100 });
     gsap.set(from, { zIndex: 1 });
@@ -134,7 +155,7 @@
   {
     let sx = 0, sy = 0, tracking = false, swiped = false;
     heroFrame.addEventListener("pointerdown", (e) => {
-      if (e.target.closest(".dot")) return;
+      if (e.target.closest(".hero__dots")) return;
       tracking = true; swiped = false; sx = e.clientX; sy = e.clientY;
     });
     window.addEventListener("pointerup", (e) => {
@@ -243,10 +264,6 @@
     prevBtn.addEventListener("click", () => step(-1));
     // pastilles : une par projet, la carte la plus proche du bord gauche est active
     const railDots = $("#rail-dots");
-    const lens = document.createElement("span");
-    lens.className = "rail__lens";
-    lens.setAttribute("aria-hidden", "true");
-    railDots.prepend(lens);
     let locked = -1; // pastille cliquée : la lentille y va tout de suite, sans repasser par les pastilles intermédiaires
     const goTo = (i) => {
       const max = rail.scrollWidth - rail.clientWidth;
@@ -261,24 +278,12 @@
       railDots.appendChild(b);
       return b;
     });
-    const lensBox = (i) => ({ x: dotBtns[i].offsetLeft - 3, w: dotBtns[i].offsetWidth + 6 });
-    let lensAt = -1;
-    const moveLens = (i, instant) => {
-      const t = lensBox(i);
-      if (instant || lensAt < 0 || reduce) { gsap.killTweensOf(lens); gsap.set(lens, { x: t.x, width: t.w, scaleY: 1 }); lensAt = i; return; }
-      lensAt = i;
-      const x0 = gsap.getProperty(lens, "x"), w0 = gsap.getProperty(lens, "width");
-      gsap.killTweensOf(lens);
-      // la lentille s'étire et s'aplatit jusqu'à la nouvelle pastille, puis se resserre comme une goutte
-      gsap.timeline()
-        .to(lens, { x: Math.min(x0, t.x), width: Math.abs(t.x - x0) + Math.max(w0, t.w), scaleY: 0.82, duration: 0.3, ease: "power2.out" })
-        .to(lens, { x: t.x, width: t.w, scaleY: 1, duration: 0.95, ease: "elastic.out(1, 0.55)" });
-    };
+    const glass = glassDots(railDots, dotBtns);
     const updateDots = (instant) => {
       const atEnd = rail.scrollLeft + rail.clientWidth >= rail.scrollWidth - 6;
       const cur = locked >= 0 ? locked : atEnd ? cards.length - 1 : Math.min(cards.length - 1, Math.round(rail.scrollLeft / pitch()));
       dotBtns.forEach((b, i) => { b.classList.toggle("is-active", i === cur); b.setAttribute("aria-selected", i === cur); });
-      if (cur !== lensAt || instant) moveLens(cur, instant);
+      glass.move(cur, instant);
     };
     const badges = $$(".card__badge");
     const spinBadges = () => badges.forEach((b, i) => gsap.set(b, { rotation: rail.scrollLeft * 0.25 + i * 24 }));
@@ -765,7 +770,7 @@
       .from(".nav__list li, .burger, .theme", { y: -24, opacity: 0, duration: 0.9, stagger: 0.07 }, "<0.1")
       .from(heroFrame, { y: 60, scale: 0.94, opacity: 0, duration: 1.4 }, "-=0.9")
       .from($("img", slides[0]), { scale: 1.3, duration: 1.8 }, "<")
-      .from(".hero__dots .dot", { scaleX: 0, opacity: 0, stagger: 0.08, duration: 0.9 }, "-=0.9")
+      .from(".hero__dots", { y: 24, opacity: 0, duration: 0.9, ease: "power3.out" }, "-=0.9")
       .add(() => { loader.remove(); startProgress(); ScrollTrigger.refresh(); }, "-=0.2");
   };
 

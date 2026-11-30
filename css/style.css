@@ -142,21 +142,12 @@ section[id], footer[id] { scroll-margin-top: var(--nav-h); }
 .slide.is-active { opacity: 1; visibility: visible; }
 .slide img { width: 100%; height: 100%; object-fit: cover; -webkit-user-drag: none; user-select: none; }
 .slide { will-change: transform; }
-/* indicateurs du hero */
-.hero__dots {
-  position: absolute; left: 50%; bottom: calc(var(--u) * 16); z-index: 3;
-  transform: translateX(-50%); display: flex; gap: calc(var(--u) * 10); padding: 4px 0;
-}
-.dot { position: relative; z-index: 1; width: calc(var(--u) * 54); height: 22px; display: grid; align-items: center; }
-.dot i {
-  display: block; height: max(4px, calc(var(--u) * 4.5)); margin-inline: 8px; border-radius: 99px;
-  background: rgba(255,255,255,.55); position: relative; overflow: hidden;
-}
-.dot i::after {
-  content: ""; position: absolute; inset: 0; background: #fff;
-  transform: scaleX(var(--p, 0)); transform-origin: left;
-}
-.dot:hover i { background: rgba(255,255,255,.85); }
+/* indicateurs du hero : même capsule de verre que les pastilles des projets (voir .rail__dots) */
+.hero__dots.rail__dots { position: absolute; left: 50%; bottom: calc(var(--u) * 16); z-index: 3; margin: 0; transform: translateX(-50%); }
+/* sur les photos, les points sont blancs pour rester lisibles */
+.hero__dots.rail__dots button::after { background: #fff; opacity: .6; }
+.hero__dots.rail__dots button:hover::after { opacity: .85; }
+.hero__dots.rail__dots button.is-active::after { opacity: 1; }
 
 /* ---------- Titres ---------- */
 .h2 {
