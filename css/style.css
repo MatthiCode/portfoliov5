@@ -263,6 +263,17 @@ section[id], footer[id] { scroll-margin-top: var(--nav-h); }
 .next.is-end, .next.is-start { opacity: 0; pointer-events: none; }
 .prev { right: auto; left: max(calc(var(--u) * 30), calc((100vw - var(--maxw)) / 2 + var(--u) * 30)); }
 
+/* pastilles sous le rail */
+.rail__dots { display: flex; justify-content: center; gap: 2px; margin-top: calc(var(--u) * 6); }
+.rail__dots button { position: relative; width: 22px; height: 22px; }
+.rail__dots button::after {
+  content: ""; position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; border-radius: 99px;
+  background: currentColor; opacity: .25; transform: translate(-50%, -50%);
+  transition: width .5s var(--ease), opacity .3s;
+}
+.rail__dots button:hover::after { opacity: .5; }
+.rail__dots button.is-active::after { width: 22px; opacity: 1; }
+
 .projets__cta { margin-top: calc(var(--u) * 36); display: flex; justify-content: flex-end; }
 
 /* ---------- Boutons ---------- */

@@ -245,11 +245,29 @@
     };
     nextBtn.addEventListener("click", () => step(1));
     prevBtn.addEventListener("click", () => step(-1));
+    // pastilles : une par projet, la carte la plus proche du bord gauche est active
+    const railDots = $("#rail-dots");
+    const goTo = (i) => {
+      const max = rail.scrollWidth - rail.clientWidth;
+      gsap.to(rail, { scrollLeft: Math.max(0, Math.min(max, i * pitch())), duration: 1, ease: "power3.inOut", overwrite: true });
+    };
+    const dotBtns = cards.map((c, i) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.setAttribute("role", "tab"); b.setAttribute("aria-label", c.querySelector("b").textContent);
+      b.addEventListener("click", () => goTo(i));
+      railDots.appendChild(b);
+      return b;
+    });
+    const updateDots = () => {
+      const atEnd = rail.scrollLeft + rail.clientWidth >= rail.scrollWidth - 6;
+      const cur = atEnd ? cards.length - 1 : Math.min(cards.length - 1, Math.round(rail.scrollLeft / pitch()));
+      dotBtns.forEach((b, i) => { b.classList.toggle("is-active", i === cur); b.setAttribute("aria-selected", i === cur); });
+    };
     const badges = $$(".card__badge");
     const spinBadges = () => badges.forEach((b, i) => gsap.set(b, { rotation: rail.scrollLeft * 0.25 + i * 24 }));
-    rail.addEventListener("scroll", () => { updateEnd(); spinBadges(); }, { passive: true });
-    window.addEventListener("resize", updateEnd);
-    updateEnd();
+    rail.addEventListener("scroll", () => { updateEnd(); updateDots(); spinBadges(); }, { passive: true });
+    window.addEventListener("resize", () => { updateEnd(); updateDots(); });
+    updateEnd(); updateDots();
 
     // glisser à la souris
     let down = false, startX = 0, startLeft = 0, moved = false;
