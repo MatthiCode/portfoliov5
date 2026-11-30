@@ -145,10 +145,11 @@ main { padding-top: var(--nav-h); overflow-x: clip; }
 section[id], footer[id] { scroll-margin-top: var(--nav-h); }
 
 /* ---------- Hero ---------- */
-.hero { padding-inline: var(--pad); max-width: var(--maxw); margin-inline: auto; }
+/* l'image du hero prend toute la largeur de la page, de bord à bord */
+.hero { width: 100%; }
 .hero__frame {
   position: relative; overflow: hidden; background: #eee;
-  aspect-ratio: 2 / 1; max-height: 88svh; width: 100%; border-radius: 14px; touch-action: pan-y;
+  aspect-ratio: 2 / 1; max-height: 88svh; width: 100%; touch-action: pan-y;
 }
 @media (max-width: 699px) { .hero__frame { aspect-ratio: 5 / 4; } }
 .slide { position: absolute; inset: 0; display: block; opacity: 0; visibility: hidden; }

@@ -824,7 +824,7 @@
       .from(".logo", { y: -34, opacity: 0, duration: 1.1 }, "-=0.45")
       .from(".logo .mascot", { rotation: -270, scale: 0, duration: 1.3, ease: "back.out(1.7)" }, "<0.1")
       .from(".nav__list, .burger, .theme", { y: -24, opacity: 0, duration: 0.9, stagger: 0.07 }, "<0.1")
-      .from(heroFrame, { y: 60, scale: 0.94, opacity: 0, duration: 1.4 }, "-=0.9")
+      .from(heroFrame, { y: 60, opacity: 0, duration: 1.4 }, "-=0.9")
       .from($("img", slides[0]), { scale: 1.3, duration: 1.8 }, "<")
       .from(".hero__dots", { y: 24, opacity: 0, duration: 0.9, ease: "power3.out" }, "-=0.9")
       .add(() => { loader.remove(); startProgress(); ScrollTrigger.refresh(); }, "-=0.2");
