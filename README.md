@@ -8,6 +8,7 @@ python3 -m http.server 8000   # puis http://localhost:8000
 
 ## Où modifier quoi
 - Textes, projets : `index.html` (cartes `.card`, hero `.slide`, email dans `.foot`).
+- Page d'erreur : `404.html` (GitHub Pages la sert pour toute adresse inexistante). Elle est autonome (CSS dans le fichier) : elle retrouve seule la racine du site pour le bouton d'accueil.
 - Étapes du parcours (fleur) : tableau `PARCOURS` en haut de la section « Parcours » dans `js/main.js`.
 - Couleur : `--green` dans `css/style.css`. Tailles : `--u` (1 unité = 1 px de la maquette de 780 px).
 - Images : `assets/img/` (WebP). Logos d'origine : `assets/brand/`. La fleur est un SVG réutilisé (`#flower`).

@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>404, page introuvable | Matth</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#ffffff">
+  <script>
+    /* Couleur du site : choix du visiteur, sinon couleur de la saison (comme index.html) */
+    (function () {
+      var d = new Date(), v = (d.getMonth() + 1) * 100 + d.getDate();
+      var season = v >= 320 && v < 621 ? "green" : v >= 621 && v < 923 ? "yellow" : v >= 923 && v < 1221 ? "brown" : "navy";
+      var saved = null;
+      try { saved = localStorage.getItem("matth-theme"); } catch (e) {}
+      if (["green", "yellow", "brown", "navy"].indexOf(saved) < 0) saved = null;
+      document.documentElement.setAttribute("data-theme", saved || season);
+    })();
+  </script>
+  <!--
+    Cette page est autonome : GitHub Pages la sert à n'importe quelle profondeur d'adresse
+    (/nimporte/quoi), donc elle ne peut pas compter sur des chemins relatifs.
+    Un petit script retrouve la racine du site pour le bouton d'accueil et la police.
+  -->
+  <style>
+    :root {
+      --bg: #fff; --accent: #143100; --ink: #143100; --on-accent: #fff; --accent-dark: #1f4a00; --tint: #eef4e7; --deep: 10, 25, 0; --focus: #8be33a;
+      --ease: cubic-bezier(.22, 1, .36, 1);
+    }
+    html[data-theme="yellow"] { --accent: #e4c900; --ink: #3a3000; --on-accent: #2b2400; --accent-dark: #cdb300; --tint: #fbf5cc; --deep: 40, 32, 0; --focus: #2b2400; }
+    html[data-theme="brown"]  { --accent: #b36800; --ink: #4a2a00; --on-accent: #fff; --accent-dark: #8f5200; --tint: #f6e9d9; --deep: 42, 22, 0; --focus: #ffe0a8; }
+    html[data-theme="navy"]   { --accent: #000231; --ink: #000231; --on-accent: #fff; --accent-dark: #171b66; --tint: #e8e9f6; --deep: 0, 2, 30; --focus: #9ba3ff; }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0; min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: 24px; overflow: hidden; position: relative;
+      background: var(--bg); color: var(--ink);
+      font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-weight: 700; letter-spacing: -0.03em; line-height: 1.2;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 6px; }
+
+    /* fleurs décoratives en fond, qui tournent doucement */
+    .bg { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+    .bg svg { position: absolute; color: var(--accent); fill: currentColor; opacity: .09; animation: spin 40s linear infinite; }
+    .bg svg:nth-child(1) { width: 34vmin; left: -8vmin; top: -8vmin; }
+    .bg svg:nth-child(2) { width: 46vmin; right: -14vmin; bottom: -12vmin; animation-duration: 60s; animation-direction: reverse; opacity: .12; }
+    .bg svg:nth-child(3) { width: 14vmin; right: 18vmin; top: 10vmin; animation-duration: 28s; }
+    .bg svg:nth-child(4) { width: 10vmin; left: 14vmin; bottom: 12vmin; animation-duration: 34s; animation-direction: reverse; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    main { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 0; max-width: 640px; }
+
+    /* 4 ● 4 : le zéro est la mascotte */
+    .code { display: flex; align-items: center; justify-content: center; font-size: clamp(110px, 30vw, 300px); font-weight: 900; letter-spacing: -0.06em; line-height: .86; color: var(--accent); }
+    .code > span { display: block; animation: rise 1s var(--ease) both; }
+    .code > span:last-child { animation-delay: .16s; }
+    .mascot { width: .8em; height: auto; aspect-ratio: 136 / 124.8; margin: 0 .01em; fill: currentColor; color: var(--accent); overflow: visible; animation: pop 1.2s var(--ease) .08s both, bob 4.5s ease-in-out 1.4s infinite; }
+    .eyes rect { transform-box: fill-box; transform-origin: center; animation: blink 5s infinite; }
+    .eyes rect:nth-child(2) { animation-delay: 0s; }
+
+    h1 { margin-top: clamp(18px, 4vw, 34px); font-size: clamp(26px, 5.6vw, 46px); font-weight: 800; letter-spacing: -0.05em; line-height: 1.05; text-wrap: balance; animation: rise 1s var(--ease) .3s both; }
+    p { margin: 14px 0 0; max-width: 30em; font-size: clamp(15px, 2.2vw, 18px); font-weight: 600; letter-spacing: -0.02em; opacity: .8; text-wrap: pretty; animation: rise 1s var(--ease) .4s both; }
+
+    .btn {
+      position: relative; overflow: hidden; display: inline-flex; align-items: center; margin-top: clamp(22px, 4vw, 32px); min-height: 48px; padding: 0 24px;
+      background: var(--accent); color: var(--on-accent); border-radius: 14px; font-size: 16px; font-weight: 800; letter-spacing: -0.03em;
+      animation: rise 1s var(--ease) .5s both;
+    }
+    .btn::before { content: ""; position: absolute; inset: 0; background: var(--accent-dark); transform: translateY(101%); transition: transform .5s var(--ease); }
+    .btn:hover::before { transform: none; }
+    .btn__roll { position: relative; display: grid; height: 1.2em; overflow: hidden; }
+    .btn__roll > span { grid-area: 1 / 1; transition: transform .55s var(--ease); }
+    .btn__roll > span + span { transform: translateY(110%); }
+    .btn:hover .btn__roll > span:first-child { transform: translateY(-110%); }
+    .btn:hover .btn__roll > span + span { transform: none; }
+
+    @keyframes rise { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: none; } }
+    @keyframes pop { from { opacity: 0; transform: scale(0) rotate(-270deg); } to { opacity: 1; transform: none; } }
+    @keyframes bob { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-.04em) rotate(3deg); } }
+    @keyframes blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.1); } }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <symbol id="flower" viewBox="-70.9 -68.1 136.0 124.8">
+      <path fill="currentColor" fill-rule="evenodd" d="M24.9 56.6C22.2 56.7 19.5 56.6 16.9 56C14.3 55.5 11.7 54.6 9.4 53.4C7.1 52.1 4.9 50.4 2.9 48.7C1 47 -0.6 42.9 -2.3 42.9C-4 43 -5.5 47.2 -7.4 48.9C-9.3 50.7 -11.5 52.5 -13.8 53.7C-16.1 54.9 -18.7 55.9 -21.3 56.3C-23.9 56.8 -26.7 56.7 -29.3 56.5C-32 56.4 -34.6 55.9 -37.2 55.3C-39.8 54.6 -42.4 53.9 -44.8 52.8C-47.1 51.6 -49.6 50.3 -51.5 48.5C-53.3 46.7 -55.1 44.3 -55.9 41.9C-56.7 39.5 -56.6 36.6 -56.3 34C-56 31.4 -55.1 28.8 -54 26.4C-52.9 24 -51.3 21.8 -49.6 19.7C-48 17.7 -44.4 15.4 -44.1 13.9C-43.9 12.4 -46.1 11.6 -48 10.8C-50 10 -53.3 10 -55.8 9.2C-58.3 8.4 -60.9 7.4 -63 5.9C-65.1 4.4 -67.2 2.4 -68.5 0.2C-69.8 -2 -70.6 -4.8 -70.8 -7.4C-71 -10 -70.5 -12.8 -69.8 -15.3C-69.1 -17.8 -67.9 -20.3 -66.7 -22.6C-65.4 -24.9 -63.9 -27.2 -62.2 -29.2C-60.5 -31.2 -58.4 -33 -56.3 -34.6C-54.2 -36.1 -51.8 -37.6 -49.3 -38.4C-46.9 -39.3 -44.1 -39.7 -41.5 -39.7C-38.9 -39.6 -36 -38.5 -33.7 -38.1C-31.4 -37.8 -28.7 -36.3 -27.8 -37.5C-26.8 -38.8 -28.3 -42.9 -28 -45.5C-27.7 -48.1 -27.2 -50.8 -26.1 -53.2C-25 -55.6 -23.4 -57.9 -21.6 -59.9C-19.8 -61.8 -17.7 -63.5 -15.4 -64.8C-13.1 -66.1 -10.5 -67.1 -7.9 -67.6C-5.3 -68.1 -2.6 -68.2 0 -68C2.7 -67.7 5.3 -67 7.8 -66C10.2 -65 12.6 -63.7 14.7 -62.1C16.8 -60.5 18.9 -58.6 20.4 -56.5C22 -54.4 23.3 -52 24.2 -49.5C25 -47.1 24.5 -43.5 25.4 -41.7C26.3 -39.8 27.4 -38.8 29.4 -38.5C31.4 -38.2 34.7 -39.8 37.3 -39.7C39.9 -39.6 42.6 -38.9 45 -37.9C47.4 -36.9 49.7 -35.3 51.8 -33.7C53.9 -32 55.8 -30.1 57.4 -28C59.1 -25.9 60.6 -23.7 61.7 -21.3C62.9 -18.9 63.9 -16.4 64.4 -13.8C65 -11.2 65.3 -8.4 64.9 -5.9C64.5 -3.3 63.6 -0.6 62.1 1.5C60.6 3.6 58.3 5.4 56 6.7C53.8 8.1 49.8 8.3 48.6 9.6C47.4 11 48.1 12.9 48.9 14.9C49.7 16.9 52.2 19.2 53.3 21.6C54.5 24 55.5 26.5 56 29.1C56.5 31.7 56.8 34.5 56.4 37C56 39.6 54.8 42.3 53.4 44.4C51.9 46.5 49.7 48.4 47.6 49.9C45.5 51.4 43 52.6 40.5 53.6C38 54.5 35.4 55.1 32.8 55.6C30.2 56.1 27.5 56.6 24.9 56.6ZM3.1 28.4C6 28 9 27.1 11.6 25.9C14.3 24.7 16.9 23 19.1 21C21.2 19.1 23.2 16.6 24.6 14.1C26.1 11.5 27.2 8.6 27.8 5.8C28.4 2.9 28.6 -0.2 28.3 -3.1C28 -6 27.2 -9 26 -11.7C24.8 -14.4 23.1 -17 21.1 -19.2C19.2 -21.4 16.8 -23.3 14.2 -24.8C11.7 -26.3 8.7 -27.4 5.9 -28C3 -28.5 -0.1 -28.6 -3.1 -28.3C-6 -28 -9 -27.3 -11.7 -26.1C-14.4 -24.9 -17 -23.2 -19.1 -21.2C-21.3 -19.2 -23.2 -16.8 -24.7 -14.2C-26.1 -11.7 -27.3 -8.8 -27.9 -5.9C-28.5 -3 -28.5 0.1 -28.2 3C-27.9 5.9 -27.2 9 -26 11.6C-24.8 14.3 -23 16.9 -21.1 19C-19.1 21.2 -16.7 23.2 -14.1 24.6C-11.6 26.1 -8.7 27.3 -5.8 27.9C-3 28.5 0.2 28.7 3.1 28.4Z"/>
+    </symbol>
+  </svg>
+
+  <div class="bg" aria-hidden="true">
+    <svg viewBox="-70.9 -68.1 136.0 124.8"><use href="#flower" x="-70.9" y="-68.1" width="136.0" height="124.8"/></svg>
+    <svg viewBox="-70.9 -68.1 136.0 124.8"><use href="#flower" x="-70.9" y="-68.1" width="136.0" height="124.8"/></svg>
+    <svg viewBox="-70.9 -68.1 136.0 124.8"><use href="#flower" x="-70.9" y="-68.1" width="136.0" height="124.8"/></svg>
+    <svg viewBox="-70.9 -68.1 136.0 124.8"><use href="#flower" x="-70.9" y="-68.1" width="136.0" height="124.8"/></svg>
+  </div>
+
+  <main>
+    <div class="code" role="img" aria-label="Erreur 404">
+      <span aria-hidden="true">4</span>
+      <svg class="mascot" id="mascot" viewBox="-70.9 -68.1 136.0 124.8" aria-hidden="true"><use href="#flower" x="-70.9" y="-68.1" width="136.0" height="124.8"/><g class="eyes" id="eyes"><rect x="-12.5" y="-12.5" width="10" height="25" rx="5"/><rect x="2.5" y="-12.5" width="10" height="25" rx="5"/></g></svg>
+      <span aria-hidden="true">4</span>
+    </div>
+    <h1>Oups, cette page n’existe pas.</h1>
+    <p>Le lien est peut-être cassé, ou la page a été déplacée. Retourne à l’accueil pour retrouver mes projets.</p>
+    <a class="btn" id="home" href="/"><span class="btn__roll"><span>Retour à l’accueil</span><span aria-hidden="true">Retour à l’accueil</span></span></a>
+  </main>
+
+  <script>
+    (function () {
+      /* les yeux de la mascotte suivent le curseur (comme sur le reste du site) */
+      var mascot = document.getElementById("mascot"), eyes = document.getElementById("eyes");
+      addEventListener("pointermove", function (e) {
+        var r = mascot.getBoundingClientRect();
+        if (!r.width) return;
+        var dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+        var d = Math.hypot(dx, dy) || 1, k = Math.min(1, d / 160);
+        eyes.setAttribute("transform", "translate(" + (dx / d * 6 * k).toFixed(2) + " " + (dy / d * 5 * k).toFixed(2) + ")");
+      }, { passive: true });
+
+      /* racine du site : "/" (site utilisateur) ou "/nom-du-depot/" (site de projet GitHub Pages) */
+      var seg = location.pathname.split("/").filter(Boolean)[0];
+      var roots = seg ? ["/", "/" + seg + "/"] : ["/"];
+      function useRoot(base) {
+        document.getElementById("home").href = base;
+        var s = document.createElement("style");
+        s.textContent = '@font-face{font-family:"Inter";src:url("' + base + 'assets/fonts/inter-latin-wght-normal.woff2") format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}';
+        document.head.appendChild(s);
+        var l = document.createElement("link");
+        l.rel = "icon"; l.type = "image/svg+xml"; l.href = base + "assets/favicon.svg";
+        document.head.appendChild(l);
+      }
+      (function next(i) {
+        if (i >= roots.length) return;
+        fetch(roots[i] + "assets/favicon.svg", { method: "HEAD" })
+          .then(function (r) { r.ok ? useRoot(roots[i]) : next(i + 1); })
+          .catch(function () { next(i + 1); });
+      })(0);
+    })();
+  </script>
+</body>
+</html>
