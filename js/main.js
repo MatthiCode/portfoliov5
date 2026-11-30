@@ -239,6 +239,7 @@
       prevBtn.classList.toggle("is-start", rail.scrollLeft <= 6);
     };
     const step = (dir) => {
+      locked = -1;
       const max = rail.scrollWidth - rail.clientWidth;
       const idx = Math.round(rail.scrollLeft / pitch()) + dir;
       gsap.to(rail, { scrollLeft: Math.max(0, Math.min(max, idx * pitch())), duration: 1, ease: "power3.inOut", overwrite: true });
@@ -247,10 +248,17 @@
     prevBtn.addEventListener("click", () => step(-1));
     // pastilles : une par projet, la carte la plus proche du bord gauche est active
     const railDots = $("#rail-dots");
+    const lens = document.createElement("span");
+    lens.className = "rail__lens";
+    lens.setAttribute("aria-hidden", "true");
+    railDots.prepend(lens);
+    let locked = -1; // pastille cliquée : la lentille y va tout de suite, sans repasser par les pastilles intermédiaires
     const goTo = (i) => {
       const max = rail.scrollWidth - rail.clientWidth;
+      locked = i;
       gsap.to(rail, { scrollLeft: Math.max(0, Math.min(max, i * pitch())), duration: 1, ease: "power3.inOut", overwrite: true });
     };
+    ["pointerdown", "wheel", "touchstart"].forEach((t) => rail.addEventListener(t, () => { locked = -1; }, { passive: true }));
     const dotBtns = cards.map((c, i) => {
       const b = document.createElement("button");
       b.type = "button"; b.setAttribute("role", "tab"); b.setAttribute("aria-label", c.querySelector("b").textContent);
@@ -258,16 +266,31 @@
       railDots.appendChild(b);
       return b;
     });
-    const updateDots = () => {
+    const lensBox = (i) => ({ x: dotBtns[i].offsetLeft - 3, w: dotBtns[i].offsetWidth + 6 });
+    let lensAt = -1;
+    const moveLens = (i, instant) => {
+      const t = lensBox(i);
+      if (instant || lensAt < 0 || reduce) { gsap.killTweensOf(lens); gsap.set(lens, { x: t.x, width: t.w, scaleY: 1 }); lensAt = i; return; }
+      lensAt = i;
+      const x0 = gsap.getProperty(lens, "x"), w0 = gsap.getProperty(lens, "width");
+      gsap.killTweensOf(lens);
+      // la lentille s'étire et s'aplatit jusqu'à la nouvelle pastille, puis se resserre comme une goutte
+      gsap.timeline()
+        .to(lens, { x: Math.min(x0, t.x), width: Math.abs(t.x - x0) + Math.max(w0, t.w), scaleY: 0.82, duration: 0.3, ease: "power2.out" })
+        .to(lens, { x: t.x, width: t.w, scaleY: 1, duration: 0.95, ease: "elastic.out(1, 0.55)" });
+    };
+    const updateDots = (instant) => {
       const atEnd = rail.scrollLeft + rail.clientWidth >= rail.scrollWidth - 6;
-      const cur = atEnd ? cards.length - 1 : Math.min(cards.length - 1, Math.round(rail.scrollLeft / pitch()));
+      const cur = locked >= 0 ? locked : atEnd ? cards.length - 1 : Math.min(cards.length - 1, Math.round(rail.scrollLeft / pitch()));
       dotBtns.forEach((b, i) => { b.classList.toggle("is-active", i === cur); b.setAttribute("aria-selected", i === cur); });
+      if (cur !== lensAt || instant) moveLens(cur, instant);
     };
     const badges = $$(".card__badge");
     const spinBadges = () => badges.forEach((b, i) => gsap.set(b, { rotation: rail.scrollLeft * 0.25 + i * 24 }));
     rail.addEventListener("scroll", () => { updateEnd(); updateDots(); spinBadges(); }, { passive: true });
-    window.addEventListener("resize", () => { updateEnd(); updateDots(); });
-    updateEnd(); updateDots();
+    window.addEventListener("resize", () => { updateEnd(); updateDots(true); });
+    updateEnd(); updateDots(true);
+    window.addEventListener("load", () => updateDots(true)); // les polices/images peuvent décaler les pastilles
 
     // glisser à la souris
     let down = false, startX = 0, startLeft = 0, moved = false;

@@ -264,15 +264,29 @@ section[id], footer[id] { scroll-margin-top: var(--nav-h); }
 .prev { right: auto; left: max(calc(var(--u) * 30), calc((100vw - var(--maxw)) / 2 + var(--u) * 30)); }
 
 /* pastilles sous le rail */
-.rail__dots { display: flex; justify-content: center; gap: 2px; margin-top: calc(var(--u) * 6); }
-.rail__dots button { position: relative; width: 22px; height: 22px; }
-.rail__dots button::after {
-  content: ""; position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; border-radius: 99px;
-  background: currentColor; opacity: .25; transform: translate(-50%, -50%);
-  transition: width .5s var(--ease), opacity .3s;
+.rail__dots {
+  position: relative; display: flex; gap: 2px; width: fit-content; margin: calc(var(--u) * 10) auto 0; padding: 6px 8px; border-radius: 99px;
+  background: linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,255,255,.18)), rgba(var(--deep), .06);
+  -webkit-backdrop-filter: blur(10px) saturate(1.6); backdrop-filter: blur(10px) saturate(1.6);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.6), inset 0 1.5px 1px rgba(255,255,255,.9), inset 0 -2px 4px rgba(var(--deep), .08), 0 10px 24px -12px rgba(var(--deep), .4);
 }
-.rail__dots button:hover::after { opacity: .5; }
-.rail__dots button.is-active::after { width: 22px; opacity: 1; }
+.rail__dots button { position: relative; z-index: 1; width: 24px; height: 24px; }
+.rail__dots button::after {
+  content: ""; position: absolute; left: 50%; top: 50%; width: 7px; height: 7px; border-radius: 50%;
+  background: var(--accent); opacity: .32; transform: translate(-50%, -50%) scale(1);
+  transition: opacity .4s, transform .6s var(--ease);
+}
+.rail__dots button:hover::after { opacity: .6; }
+.rail__dots button.is-active::after { opacity: 1; transform: translate(-50%, -50%) scale(1.15); }
+/* la lentille de verre : elle glisse sous la pastille active, s'étire en route puis se resserre */
+.rail__lens {
+  position: absolute; left: 0; top: 2px; bottom: 2px; width: 0; z-index: 2; border-radius: 99px; pointer-events: none;
+  background: radial-gradient(120% 140% at 30% 0%, rgba(255,255,255,.75), rgba(255,255,255,.18) 55%, rgba(255,255,255,.4));
+  -webkit-backdrop-filter: blur(2px) saturate(1.9) brightness(1.12); backdrop-filter: blur(2px) saturate(1.9) brightness(1.12);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.7), inset 0 2px 2px rgba(255,255,255,.95), inset 0 -3px 5px rgba(255,255,255,.4), 0 6px 14px -4px rgba(var(--deep), .45);
+  will-change: transform, width;
+}
+.lg-refract .rail__lens { -webkit-backdrop-filter: url(#lg) blur(1px) saturate(1.9) brightness(1.12); backdrop-filter: url(#lg) blur(1px) saturate(1.9) brightness(1.12); }
 
 .projets__cta { margin-top: calc(var(--u) * 36); display: flex; justify-content: flex-end; }
 
