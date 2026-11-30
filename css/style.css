@@ -336,7 +336,7 @@ section[id], footer[id] { scroll-margin-top: var(--nav-h); }
 .foot__contact { --h: 52px; --gap: 20px; position: relative; display: block; width: max-content; max-width: 100%; margin-top: calc(var(--u) * 28); margin-bottom: calc(var(--h) + var(--gap) + 24px); }
 /* fond des deux boutons : formes blanches fondues par le filtre « goutte » (#goo) */
 .goo { position: absolute; left: 0; top: 0; width: 100%; height: calc(var(--h) * 2 + var(--gap) + 60px); filter: url(#goo); pointer-events: none; }
-.goo i { position: absolute; display: block; background: var(--on-accent); }
+.goo i { position: absolute; display: block; background: #fff; }
 .goo__a, .goo__b { left: 0; top: 0; width: 100%; height: var(--h); border-radius: 20px; will-change: transform; }
 .goo__bridge { left: 75%; width: 9px; margin-left: -4.5px; top: calc(var(--h) - 14px); height: 0; border-radius: 8px; }
 .foot__row { position: relative; z-index: 1; }
