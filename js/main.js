@@ -79,26 +79,42 @@
   }
 
   /* ---------- Pastilles « liquid glass » : la lentille glisse sous la pastille active (hero et projets) ---------- */
-  const glassDots = (box, btns) => {
+  const glassDots = (box, btns, { fit = false } = {}) => {
     const lens = document.createElement("span");
     lens.className = "rail__lens";
     lens.setAttribute("aria-hidden", "true");
     box.prepend(lens);
-    let at = -1;
+    let at = -1, shown = true;
+    // pastilles : rond parfait (largeur = hauteur) centré sur la pastille ; liens (fit) : la lentille épouse le lien
+    const target = (i) => {
+      const b = btns[i];
+      if (fit) return { x: b.offsetLeft, w: b.offsetWidth };
+      const w = lens.offsetHeight || 28;
+      return { x: b.offsetLeft + b.offsetWidth / 2 - w / 2, w };
+    };
     const move = (i, instant) => {
-      // au repos la lentille est un rond parfait (largeur = hauteur), centré sur la pastille
-      const b = btns[i], w = lens.offsetHeight || 28, x = b.offsetLeft + b.offsetWidth / 2 - w / 2;
-      if (instant || at < 0 || reduce) { gsap.killTweensOf(lens); gsap.set(lens, { x, width: w, scaleY: 1 }); at = i; return; }
+      const { x, w } = target(i);
+      if (instant || at < 0 || !shown || reduce) {
+        gsap.killTweensOf(lens, "x,width,scaleY");
+        gsap.set(lens, { x, width: w, scaleY: 1 });
+        if (!shown) { shown = true; gsap.to(lens, { opacity: 1, duration: 0.35, overwrite: "auto" }); }
+        at = i; return;
+      }
       if (i === at) return;
       at = i;
       const x0 = gsap.getProperty(lens, "x"), w0 = gsap.getProperty(lens, "width");
-      gsap.killTweensOf(lens);
-      // la lentille s'étire et s'aplatit jusqu'à la nouvelle pastille, puis se resserre comme une goutte
+      gsap.killTweensOf(lens, "x,width,scaleY");
+      // la lentille s'étire et s'aplatit jusqu'à la nouvelle cible, puis se resserre comme une goutte
       gsap.timeline()
         .to(lens, { x: Math.min(x0, x), width: Math.abs(x - x0) + Math.max(w0, w), scaleY: 0.82, duration: 0.3, ease: "power2.out" })
         .to(lens, { x, width: w, scaleY: 1, duration: 0.95, ease: "elastic.out(1, 0.55)" });
     };
-    return { move, current: () => at };
+    const hide = (instant) => {
+      if (!shown && !instant) return;
+      shown = false;
+      gsap.to(lens, { opacity: 0, duration: instant ? 0 : 0.3, overwrite: "auto" });
+    };
+    return { move, hide, current: () => at };
   };
 
   /* ---------- Hero : carrousel ---------- */
@@ -638,15 +654,28 @@
       onToggle: (self) => nav.classList.toggle("is-inverse", self.isActive),
     });
 
-    // lien actif selon la section visible
+    // lien actif selon la section visible ; une lentille de verre glisse sous le lien actif
     const links = $$(".nav__link");
+    const navGlass = glassDots($(".nav__list"), links, { fit: true });
+    navGlass.hide(true);
+    const activeLink = () => links.findIndex((a) => a.classList.contains("is-active"));
+    let navQueued = false;
+    const syncNav = () => {
+      navQueued = false;
+      const i = activeLink();
+      i < 0 ? navGlass.hide() : navGlass.move(i);
+    };
     links.forEach((a) => {
       const sec = $(a.getAttribute("href"));
       ScrollTrigger.create({
         trigger: sec, start: "top 55%", end: "bottom 55%",
-        onToggle: (self) => a.classList.toggle("is-active", self.isActive),
+        onToggle: (self) => {
+          a.classList.toggle("is-active", self.isActive);
+          if (!navQueued) { navQueued = true; requestAnimationFrame(syncNav); } // un seul calcul quand deux sections se relaient
+        },
       });
     });
+    ["resize", "load"].forEach((t) => window.addEventListener(t, () => { const i = activeLink(); if (i >= 0) navGlass.move(i, true); }));
 
     // menu mobile
     const items = $$(".menu__list a", menu);
@@ -768,7 +797,7 @@
       .to(loader, { yPercent: -100, duration: 0.95, ease: "expo.inOut" }, "-=0.05")
       .from(".logo", { y: -34, opacity: 0, duration: 1.1 }, "-=0.45")
       .from(".logo .mascot", { rotation: -270, scale: 0, duration: 1.3, ease: "back.out(1.7)" }, "<0.1")
-      .from(".nav__list li, .burger, .theme", { y: -24, opacity: 0, duration: 0.9, stagger: 0.07 }, "<0.1")
+      .from(".nav__list, .burger, .theme", { y: -24, opacity: 0, duration: 0.9, stagger: 0.07 }, "<0.1")
       .from(heroFrame, { y: 60, scale: 0.94, opacity: 0, duration: 1.4 }, "-=0.9")
       .from($("img", slides[0]), { scale: 1.3, duration: 1.8 }, "<")
       .from(".hero__dots", { y: 24, opacity: 0, duration: 0.9, ease: "power3.out" }, "-=0.9")

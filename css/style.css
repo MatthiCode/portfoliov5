@@ -102,16 +102,22 @@ html.lenis, html.lenis body { height: auto; }
 .top__in { height: 100%; max-width: var(--maxw); margin-inline: auto; padding-inline: var(--pad); display: flex; align-items: center; gap: calc(var(--u) * 44); }
 .logo { display: inline-flex; align-items: baseline; font-size: calc(var(--u) * 24); font-weight: 900; letter-spacing: -0.06em; line-height: 1; }
 .logo .mascot { width: 0.8em; margin: 0 0.02em 0 0.01em; align-self: center; position: relative; top: 0.02em; }
-.nav__list { display: flex; align-items: center; gap: calc(var(--u) * 10); }
+/* la liste de liens est une capsule de verre, comme les pastilles (voir .rail__dots) */
+.nav__list {
+  position: relative; display: flex; align-items: center; gap: calc(var(--u) * 4); padding: 4px;
+  border-radius: 99px;
+  background: linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,255,255,.18)), rgba(var(--deep), .06);
+  -webkit-backdrop-filter: blur(10px) saturate(1.6); backdrop-filter: blur(10px) saturate(1.6);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.6), inset 0 1.5px 1px rgba(255,255,255,.9), inset 0 -2px 4px rgba(var(--deep), .08), 0 10px 24px -12px rgba(var(--deep), .4);
+}
+/* la lentille épouse le lien actif ; elle reste sous le texte pour qu'il reste net */
+.nav__list .rail__lens { top: 4px; bottom: 4px; height: auto; margin-top: 0; z-index: 0; }
 .nav__link {
-  position: relative; display: block; padding: 9px calc(var(--u) * 14);
+  position: relative; z-index: 1; display: block; padding: 9px calc(var(--u) * 14);
   font-size: max(13px, calc(var(--u) * 14)); font-weight: 800; letter-spacing: -0.03em; border-radius: 99px;
   transition: background-color .3s, color .3s;
 }
 .nav__link:hover { background: var(--tint); }
-.nav__link.is-active::after {
-  content: ""; position: absolute; left: 50%; bottom: 2px; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: var(--accent);
-}
 .nav__cta { margin-left: calc(var(--u) * 6); min-height: 38px; padding: 0 calc(var(--u) * 16); }
 .burger { display: none; margin-left: 0; width: 44px; height: 44px; margin-right: -8px; position: relative; }
 .burger span { position: absolute; left: 11px; right: 11px; height: 2.5px; border-radius: 2px; background: var(--ink); transition: transform .5s var(--ease), top .5s var(--ease); }
@@ -471,7 +477,8 @@ section[id], footer[id] { scroll-margin-top: var(--nav-h); }
 .top.is-inverse { color: var(--on-accent); }
 .top.is-inverse .mascot { color: var(--on-accent); }
 .top.is-inverse .burger span { background: var(--on-accent); }
-.top.is-inverse .nav__link.is-active::after { background: var(--on-accent); }
+.top.is-inverse .nav__list { background: rgba(255,255,255,.12); box-shadow: inset 0 0 0 1px rgba(255,255,255,.3), inset 0 1.5px 1px rgba(255,255,255,.35), 0 10px 24px -12px rgba(var(--deep), .5); }
+.top.is-inverse .nav__list .rail__lens { background: linear-gradient(160deg, rgba(255,255,255,.34), rgba(255,255,255,.14)); box-shadow: inset 0 0 0 1px rgba(255,255,255,.45), inset 0 1.5px 1px rgba(255,255,255,.5), 0 6px 14px -4px rgba(var(--deep), .45); }
 .top.is-inverse .nav__link:hover, .top.is-inverse .theme__btn:hover { background: color-mix(in srgb, var(--on-accent) 20%, transparent); }
 @media (max-width: 639px) {
   .foot__top { grid-template-columns: 1fr; }
