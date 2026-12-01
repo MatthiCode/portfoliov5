@@ -426,6 +426,18 @@
 
   /* ---------- Pied de page + copie de l'email ---------- */
   let persoCelebrate = null; // défini dans initPerso : le personnage saute et lève les bras quand l'e-mail est copié
+  /* ---------- Fleurs de fond : elles dérivent à des vitesses différentes quand on défile ---------- */
+  const initBackground = () => {
+    if (reduce) return;
+    $$(".bg__f").forEach((f) => {
+      const drift = parseFloat(f.dataset.drift || 0);
+      gsap.to(f, {
+        y: () => (drift * window.innerHeight) / 100, ease: "none",
+        scrollTrigger: { trigger: document.body, start: "top top", end: "bottom bottom", scrub: 1.2, invalidateOnRefresh: true },
+      });
+    });
+  };
+
   const initFooter = () => {
     const lead = $(".foot__lead");
     SplitText.create(lead, {
@@ -815,7 +827,7 @@
   const loader = $(".loader");
   const start = () => {
     loader.style.animation = "none";
-    initTheme(); initMascots(); initPerso(); initNav(); initMoi(); initHeadings(); initProjects(); initMagnetic(); initParcours(); initFooter();
+    initTheme(); initMascots(); initPerso(); initNav(); initMoi(); initHeadings(); initProjects(); initMagnetic(); initParcours(); initFooter(); initBackground();
 
     const tl = gsap.timeline({ defaults: { ease: "expo.out" } });
     tl.to(".loader__flower", { rotation: 360, duration: 1, ease: "power3.inOut" })
