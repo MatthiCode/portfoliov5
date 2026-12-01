@@ -523,21 +523,21 @@ section[id], footer[id] { scroll-margin-top: var(--nav-h); }
 }
 
 
-/* ---------- Fleurs décoratives en fond (comme la page 404) ---------- */
+/* ---------- Fleurs décoratives en fond (comme la page 404) : fixes, sans animation, sans chevauchement ---------- */
 .bg { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
-.bg__f { position: absolute; display: block; will-change: transform; }
-.bg__svg { display: block; width: 100%; height: auto; color: var(--accent); fill: currentColor; opacity: .09; animation: bg-spin 40s linear infinite; }
-.bg__f.f1 { width: 34vmin; left: -8vmin; top: -8vmin; }
-.bg__f.f2 { width: 46vmin; right: -14vmin; bottom: -12vmin; }
-.bg__f.f2 .bg__svg { animation-duration: 60s; animation-direction: reverse; opacity: .12; }
-.bg__f.f3 { width: 14vmin; right: 18vmin; top: 10vmin; }
-.bg__f.f3 .bg__svg { animation-duration: 28s; }
-.bg__f.f5 { width: 22vmin; right: -7vmin; top: 44%; }
-.bg__f.f5 .bg__svg { animation-duration: 52s; opacity: .1; }
-/* au milieu de la page : une grande fleur centrée et une plus petite à côté */
-.bg__f.f7 { width: 32vmin; left: 50%; top: 50%; margin: -14.7vmin 0 0 -16vmin; }
-.bg__f.f7 .bg__svg { animation-duration: 70s; opacity: .07; }
-.bg__f.f8 { width: 12vmin; left: 62%; top: 26%; }
-.bg__f.f8 .bg__svg { animation-duration: 30s; animation-direction: reverse; }
-@keyframes bg-spin { to { transform: rotate(360deg); } }
-@media (prefers-reduced-motion: reduce) { .bg__svg { animation: none; } }
+.bg__f { position: absolute; display: block; }
+.bg__svg { display: block; width: 100%; height: auto; color: var(--accent); fill: currentColor; opacity: .09; }
+.bg__f.f1 { width: 30vmin; left: -6vmin; top: -6vmin; }
+.bg__f.f1 .bg__svg { transform: rotate(-8deg); }
+.bg__f.f2 { width: 40vmin; right: -10vmin; bottom: -10vmin; }
+.bg__f.f2 .bg__svg { transform: rotate(12deg); }
+.bg__f.f3 { width: 12vmin; right: 9vmin; top: 10vmin; }
+.bg__f.f3 .bg__svg { transform: rotate(20deg); }
+.bg__f.f5 { width: 18vmin; right: -5vmin; top: 38%; }
+.bg__f.f5 .bg__svg { transform: rotate(-14deg); }
+.bg__f.f7 { width: 26vmin; left: 50%; margin-left: -13.0vmin; top: 50%; margin-top: -11.93vmin; }
+.bg__f.f7 .bg__svg { transform: rotate(6deg); }
+.bg__f.f8 { width: 12vmin; left: 10%; top: 66%; }
+.bg__f.f8 .bg__svg { transform: rotate(-18deg); }
+.bg__f.f7 .bg__svg { opacity: .07; }
+.bg__f.f2 .bg__svg { opacity: .12; }
