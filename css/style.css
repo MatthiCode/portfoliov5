@@ -532,11 +532,12 @@ section[id], footer[id] { scroll-margin-top: var(--nav-h); }
 .bg__f.f2 .bg__svg { animation-duration: 60s; animation-direction: reverse; opacity: .12; }
 .bg__f.f3 { width: 14vmin; right: 18vmin; top: 10vmin; }
 .bg__f.f3 .bg__svg { animation-duration: 28s; }
-.bg__f.f4 { width: 10vmin; left: 14vmin; bottom: 12vmin; }
-.bg__f.f4 .bg__svg { animation-duration: 34s; animation-direction: reverse; }
 .bg__f.f5 { width: 22vmin; right: -7vmin; top: 44%; }
 .bg__f.f5 .bg__svg { animation-duration: 52s; opacity: .1; }
-.bg__f.f6 { width: 16vmin; left: -4vmin; top: 52%; }
-.bg__f.f6 .bg__svg { animation-duration: 36s; animation-direction: reverse; }
+/* au milieu de la page : une grande fleur centrée et une plus petite à côté */
+.bg__f.f7 { width: 32vmin; left: 50%; top: 50%; margin: -14.7vmin 0 0 -16vmin; }
+.bg__f.f7 .bg__svg { animation-duration: 70s; opacity: .07; }
+.bg__f.f8 { width: 12vmin; left: 62%; top: 26%; }
+.bg__f.f8 .bg__svg { animation-duration: 30s; animation-direction: reverse; }
 @keyframes bg-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .bg__svg { animation: none; } }
