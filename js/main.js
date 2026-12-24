@@ -142,14 +142,23 @@
     f.couleur(accent());
 
     // mesures, au repos : où est la place de la fleur dans le mot, et quelle taille elle a
-    let M = null, p = 0;
+    let M = null, p = 0, vue = innerHeight; // vue : hauteur visible, qui change quand la barre du navigateur se replie
+    // sur tablette et mobile, l'écran grandit quand cette barre se replie : la scène doit toujours le couvrir
+    const couvre = () => {
+      if (!hero.classList.contains("traverse") || innerHeight <= scene.offsetHeight) return false;
+      scene.style.height = `${Math.ceil(innerHeight)}px`;
+      return true;
+    };
+    const portee = () => { M.fin = (Math.hypot(M.w / 2, Math.max(M.h - innerHeight / 2, M.h / 2)) / f.TROU) * 1.12; }; // échelle à laquelle le trou couvre tout l'écran
     const mesure = () => {
+      scene.style.height = "";
+      couvre();
       f.taille();
       gsap.set([...lettres, dire], { clearProps: "transform" });
       const b = scene.getBoundingClientRect(), a = place.getBoundingClientRect();
       const s = a.width / 136;
       M = { w: b.width, h: b.height, x: a.left - b.left + a.width / 2 + 2.9 * s, y: a.top - b.top + a.height / 2 + 5.7 * s, s };
-      M.fin = (Math.hypot(M.w, M.h) / 2 / f.TROU) * 1.12; // échelle à laquelle le trou couvre tout l'écran
+      portee();
       M.l = lettres.map((l) => { const r = l.getBoundingClientRect(); return r.left - b.left + r.width / 2 - M.x; });
       const r = document.createRange(); r.selectNodeContents(dire);
       const d = r.getBoundingClientRect(); M.dire = Math.hypot(d.width, d.height) / 2;
@@ -216,12 +225,14 @@
     }
 
     const image = (dt) => {
+      const haut = hero.classList.contains("traverse") ? innerHeight : M.h;
+      vue = dt ? vue + (haut - vue) * (1 - Math.exp(-9 * dt)) : haut;
       const z = doux(borne(p / 0.86)), s = M.s * Math.pow(M.fin / M.s, z), g = s / M.s, e = f.etat;
       const c = doux(borne(p / 0.5)), calme = 1 - borne(p / 0.35);
       const repos = horloge - ptr.t > 2.5 || !ptr.vu;
       const rx = repos ? Math.sin(horloge * 0.7) * 0.5 : borne((ptr.x - M.x) / (M.w * 0.45), -1, 1);
       const ry = repos ? Math.sin(horloge * 0.9 + 1) * 0.35 : borne((ptr.y - M.y) / (M.h * 0.5), -1, 1);
-      e.x = M.x + (M.w / 2 - M.x) * c; e.y = M.y + (M.h / 2 - M.y) * c; e.s = s * ne.t;
+      e.x = M.x + (M.w / 2 - M.x) * c; e.y = M.y + (vue / 2 - M.y) * c; e.s = s * ne.t;
       e.lacet = rx * 0.5 * calme; e.tangage = -ry * 0.42 * calme;
       e.regardX = rx; e.regardY = ry;
       e.roulis = Math.sin(horloge * 0.5) * 0.05 * calme + p * 0.9;
@@ -243,6 +254,10 @@
     // le canvas ne travaille que quand on le voit
     new IntersectionObserver(([x]) => { visible = x.isIntersecting; }).observe(scene);
     if (!reduce) {
+      window.addEventListener("resize", () => {
+        if (couvre()) { M.h = scene.offsetHeight; f.taille(); image(0.001); }
+        portee(); sale = true;
+      });
       ScrollTrigger.create({
         trigger: hero, start: "top top", end: "bottom bottom",
         onUpdate: (st) => {

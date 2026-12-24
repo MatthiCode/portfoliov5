@@ -381,8 +381,9 @@ section[id], footer[id] { scroll-margin-top: var(--nav-h); }
 .hero.en-3d .hero__toile { display: block; }
 .hero.en-3d .hero__a .mascot { opacity: 0; }
 /* traversée : la scène reste en place pendant qu'on passe dans le trou de la fleur */
-.hero.traverse { height: 260vh; height: 260svh; }
-.hero.traverse .hero__scene { position: sticky; top: 0; height: 100vh; height: 100svh; min-height: 520px; }
+/* la scène prend la hauteur maximale de l'écran (lvh), barre du navigateur repliée ; le texte reste dans la partie toujours visible (svh) */
+.hero.traverse { height: 260vh; height: calc(160svh + 100lvh); }
+.hero.traverse .hero__scene { position: sticky; top: 0; height: 100vh; height: 100lvh; min-height: 520px; }
 .hero.traverse .hero__dire { position: absolute; inset: 0; z-index: 1; padding: 0 var(--pad); display: flex; flex-direction: column; justify-content: center; opacity: 0; will-change: transform; }
 .hero:not(.traverse) .hero__scene { display: flex; flex-direction: column-reverse; }
 /* petites fleurs qui jaillissent au clic */
