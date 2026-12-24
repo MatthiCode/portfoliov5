@@ -3,12 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Matth, sites web pour entrepreneurs</title>
-  <meta name="description" content="Matthieu Bayle : passionné d'entrepreneuriat et d'optimisation grâce à l'IA, je construis des sites pour aider les entrepreneurs à se mettre en valeur et à être visibles sur internet.">
+  <title>Matthieu Bayle, sites, apps et jeux</title>
+  <meta name="description" content="Portfolio de Matthieu Bayle, développeur web et designer UI/UX à Lannion : sites, applications, jeux et identités visuelles.">
   <meta name="theme-color" content="#ffffff">
-  <meta property="og:title" content="Matth, sites web pour entrepreneurs">
-  <meta property="og:description" content="Je construis des sites pour aider des entrepreneurs à se mettre en valeur et à être visibles sur internet.">
-  <meta property="og:image" content="assets/img/freiz.webp">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Matthieu Bayle, sites, apps et jeux">
+  <meta property="og:description" content="Voilà ce que je sais faire.">
+  <meta property="og:image" content="https://matthicode.github.io/portfoliov5/assets/partage.jpg">
+  <meta name="twitter:card" content="summary_large_image">
   <script>
     /* Couleur du site : choix du visiteur, sinon couleur de la saison (printemps vert, été jaune, automne marron, hiver bleu nuit) */
     (function () {
@@ -25,10 +27,13 @@
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <link rel="preload" href="assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/style.css?v=6bb1103a">
+  <link rel="stylesheet" href="css/style.css?v=485b649f">
 </head>
 <body>
 
+<a class="saut" href="#projets">Aller aux projets</a>
+
+<!-- commun:symboles -->
 <!-- Fleur : un seul dessin, réutilisé partout (titres, pastilles, logo, curseur) -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <symbol id="flower" viewBox="-70.9 -68.1 136.0 124.8">
@@ -45,23 +50,11 @@
   </filter>
 </svg>
 
-<!-- Fleurs décoratives en fond (comme la page 404), fixes et sans chevauchement -->
-<div class="bg" aria-hidden="true">
-  <span class="bg__f f1"><svg class="bg__svg" viewBox="-70.9 -68.1 136.0 124.8"><use href="#flower" x="-70.9" y="-68.1" width="136.0" height="124.8"/></svg></span>
-  <span class="bg__f f2"><svg class="bg__svg" viewBox="-70.9 -68.1 136.0 124.8"><use href="#flower" x="-70.9" y="-68.1" width="136.0" height="124.8"/></svg></span>
-  <span class="bg__f f3"><svg class="bg__svg" viewBox="-70.9 -68.1 136.0 124.8"><use href="#flower" x="-70.9" y="-68.1" width="136.0" height="124.8"/></svg></span>
-  <span class="bg__f f5"><svg class="bg__svg" viewBox="-70.9 -68.1 136.0 124.8"><use href="#flower" x="-70.9" y="-68.1" width="136.0" height="124.8"/></svg></span>
-  <span class="bg__f f7"><svg class="bg__svg" viewBox="-70.9 -68.1 136.0 124.8"><use href="#flower" x="-70.9" y="-68.1" width="136.0" height="124.8"/></svg></span>
-  <span class="bg__f f8"><svg class="bg__svg" viewBox="-70.9 -68.1 136.0 124.8"><use href="#flower" x="-70.9" y="-68.1" width="136.0" height="124.8"/></svg></span>
-</div>
+<!-- /commun:symboles -->
 
 <div class="cursor" aria-hidden="true">
   <svg class="cursor__flower"><use href="#flower"/></svg>
   <span class="cursor__label">Voir</span>
-</div>
-
-<div class="loader" aria-hidden="true">
-  <svg class="loader__flower"><use href="#flower"/></svg>
 </div>
 
 <header class="top" id="nav">
@@ -69,8 +62,8 @@
     <a class="logo" href="#top" aria-label="Matth, retour en haut">M<svg class="mascot" viewBox="-70.9 -68.1 136.0 124.8" aria-hidden="true"><use href="#flower" x="-70.9" y="-68.1" width="136.0" height="124.8"/><g class="eyes"><rect x="-12.5" y="-12.5" width="10" height="25" rx="5"/><rect x="2.5" y="-12.5" width="10" height="25" rx="5"/></g></svg>tth</a>
     <nav class="nav" aria-label="Navigation principale">
       <ul class="nav__list">
-        <li><a class="nav__link" href="#moi">Moi</a></li>
         <li><a class="nav__link" href="#projets">Projets</a></li>
+        <li><a class="nav__link" href="#moi">Moi</a></li>
         <li><a class="nav__link" href="#parcours">Parcours</a></li>
         <li><a class="nav__link" href="#contact">Contact</a></li>
       </ul>
@@ -94,8 +87,8 @@
 
 <div class="menu" id="menu" hidden>
   <ul class="menu__list">
-    <li><a href="#moi">Moi</a></li>
     <li><a href="#projets">Projets</a></li>
+    <li><a href="#moi">Moi</a></li>
     <li><a href="#parcours">Parcours</a></li>
     <li><a href="#contact">Contact</a></li>
   </ul>
@@ -104,138 +97,125 @@
 
 <main id="top">
 
-  <!-- HERO : carrousel -->
-  <section class="hero" aria-roledescription="carrousel" aria-label="Projets à la une">
-    <div class="hero__frame">
-      <a class="slide is-active" href="https://matthicode.github.io/Freiz/" target="_blank" rel="noopener" aria-label="Freiz, compote énergisante">
-        <img src="assets/img/freiz-site.webp" alt="Site Freiz, compotes énergisantes" width="1600" height="800">
-      </a>
-      <a class="slide" href="https://matthicode.github.io/quemen-hair/" target="_blank" rel="noopener" aria-label="Quemen'Hair, site du salon">
-        <img src="assets/img/quemen-hair.webp" alt="Site du salon de coiffure Quemen'Hair" width="1536" height="789">
-      </a>
-      <a class="slide" href="https://matthicode.github.io/ArmorCallisthenics/" target="_blank" rel="noopener" aria-label="Armor Calistenics, site du collectif">
-        <img src="assets/img/armor.webp" alt="Site du collectif Armor Calistenics" width="1600" height="900">
-      </a>
-      <div class="hero__dots rail__dots" role="tablist" aria-label="Choisir un projet">
-        <button class="dot is-active" type="button" role="tab" aria-selected="true" aria-label="Freiz"></button>
-        <button class="dot" type="button" role="tab" aria-selected="false" aria-label="Quemen'Hair"></button>
-        <button class="dot" type="button" role="tab" aria-selected="false" aria-label="Armor Calistenics"></button>
+  <!-- ACCUEIL : la fleur en 3D (js/fleur.js) prend la place du « a » de Matth, puis on passe à travers son visage -->
+  <section class="hero" aria-label="Présentation">
+    <div class="hero__scene">
+      <p class="hero__dire"><span>Voilà <i>ce que <br>je</i> <i>sais faire.</i></span></p>
+      <canvas class="hero__toile" aria-hidden="true"></canvas>
+      <div class="hero__vue">
+        <h1 class="hero__marque" aria-label="Matth"><span class="hero__l" aria-hidden="true"><i>M</i></span><span class="hero__a" aria-hidden="true"><svg class="mascot" viewBox="-70.9 -68.1 136.0 124.8" aria-hidden="true"><use href="#flower" x="-70.9" y="-68.1" width="136.0" height="124.8"/><g class="eyes"><rect x="-12.5" y="-12.5" width="10" height="25" rx="5"/><rect x="2.5" y="-12.5" width="10" height="25" rx="5"/></g></svg></span><span class="hero__l" aria-hidden="true"><i>tth</i></span></h1>
+        <div class="hero__bas">
+          <p class="hero__qui"><strong>Matthieu Bayle</strong> Je dessine et je code des sites, des apps et des jeux.</p>
+          <a class="btn" href="#projets" data-squircle data-magnetic>
+            <span class="btn__roll"><span>Voir les projets</span><span aria-hidden="true">Voir les projets</span></span>
+          </a>
+        </div>
       </div>
+    </div>
+  </section>
+
+  <!-- PROJETS : chaque image est une fleur qui s'ouvre au défilement ; chaque carte mène à sa page (tools/projets.py) -->
+  <section class="projets wrap" id="projets">
+    <svg class="fond" data-tourne style="--l:34vmin;right:-9vmin;top:2vmin" viewBox="-70.9 -68.1 136.0 124.8" aria-hidden="true"><use href="#flower" x="-70.9" y="-68.1" width="136.0" height="124.8"/></svg>
+    <svg class="fond" data-tourne style="--l:26vmin;left:-12vmin;bottom:24%" viewBox="-70.9 -68.1 136.0 124.8" aria-hidden="true"><use href="#flower" x="-70.9" y="-68.1" width="136.0" height="124.8"/></svg>
+    <h2 class="h2"><svg class="flower h2__flower" aria-hidden="true"><use href="#flower"/></svg><span class="h2__word">Projets</span></h2>
+    <ul class="cartes">
+      <li class="carte carte--quemen">
+        <a class="carte__lien" href="projets/quemen-hair.html" data-projet data-cursor>
+          <span class="carte__media" data-ouvre><video data-boucle muted loop playsinline preload="none" poster="assets/projets/quemen.webp" width="1120" height="630" aria-hidden="true"><source src="assets/projets/quemen.mp4" type="video/mp4"></video></span>
+          <span class="carte__txt"><b>Quemen’Hair</b><span>Un salon de coiffure qu’on visite en 3D avant de réserver.</span></span>
+        </a>
+      </li>
+      <li class="carte carte--bearing">
+        <a class="carte__lien" href="projets/bearing.html" data-projet data-cursor>
+          <span class="carte__media" data-ouvre><span class="tel"><video data-boucle muted loop playsinline preload="none" poster="assets/projets/bearing.webp" width="468" height="1012" aria-hidden="true"><source src="assets/projets/bearing.mp4" type="video/mp4"></video></span></span>
+          <span class="carte__txt"><b>Bearing</b><span>Une app pour garder le cap, qui marche sans compte et hors ligne.</span></span>
+        </a>
+      </li>
+      <li class="carte carte--ile">
+        <a class="carte__lien" href="projets/ile-royale.html" data-projet data-cursor>
+          <span class="carte__media" data-ouvre><video data-boucle muted loop playsinline preload="none" poster="assets/projets/ile.webp" width="960" height="540" aria-hidden="true"><source src="assets/projets/ile.mp4" type="video/mp4"></video></span>
+          <span class="carte__txt"><b>Île Royale</b><span>Survie en pixel art, de 2 à 8 joueurs, sans serveur de jeu.</span></span>
+        </a>
+      </li>
+      <li class="carte carte--freiz">
+        <a class="carte__lien" href="projets/freiz.html" data-projet data-cursor>
+          <span class="carte__media" data-ouvre><video data-boucle muted loop playsinline preload="none" poster="assets/projets/freiz.webp" width="1120" height="630" aria-hidden="true"><source src="assets/projets/freiz.mp4" type="video/mp4"></video></span>
+          <span class="carte__txt"><b>Freiz</b><span>Une compote énergisante, du prototype au site.</span></span>
+        </a>
+      </li>
+      <li class="carte carte--nextbus">
+        <a class="carte__lien" href="projets/prochain-bus.html" data-projet data-cursor>
+          <span class="carte__media" data-ouvre><span class="tel"><video data-boucle muted loop playsinline preload="none" poster="assets/projets/nextbus.webp" width="468" height="1012" aria-hidden="true"><source src="assets/projets/nextbus.mp4" type="video/mp4"></video></span></span>
+          <span class="carte__txt"><b>Prochain bus</b><span>Les bus de Lannion en direct, sans compte à créer.</span></span>
+        </a>
+      </li>
+      <li class="carte carte--armor">
+        <a class="carte__lien" href="projets/armor-calistenics.html" data-projet data-cursor>
+          <span class="carte__media" data-ouvre><video data-boucle muted loop playsinline preload="none" poster="assets/projets/armor.webp" width="1120" height="630" aria-hidden="true"><source src="assets/projets/armor.mp4" type="video/mp4"></video></span>
+          <span class="carte__txt"><b>Armor Calistenics</b><span>L’identité et le site d’un collectif de callisthénie.</span></span>
+        </a>
+      </li>
+      <li class="carte carte--jeu">
+        <a class="carte__lien" href="projets/les-5-cadenas.html" data-projet data-cursor>
+          <span class="carte__media" data-ouvre><video data-boucle muted loop playsinline preload="none" poster="assets/projets/jeu.webp" width="720" height="640" aria-hidden="true"><source src="assets/projets/jeu.mp4" type="video/mp4"></video></span>
+          <span class="carte__txt"><b>Les 5 Cadenas</b><span>Un jeu à deux où l’indice est toujours chez l’autre.</span></span>
+        </a>
+      </li>
+      <li class="carte carte--corde">
+        <a class="carte__lien" href="projets/corde-de-mains.html" data-projet data-cursor>
+          <span class="carte__media" data-ouvre><video data-boucle muted loop playsinline preload="none" poster="assets/projets/corde.webp" width="960" height="540" aria-hidden="true"><source src="assets/projets/corde.mp4" type="video/mp4"></video></span>
+          <span class="carte__txt"><b>Corde de mains</b><span>Un instrument qu’on joue devant sa caméra.</span></span>
+        </a>
+      </li>
+    </ul>
+
+    <div class="affiches">
+      <h3 class="affiches__titre">Côté graphisme</h3>
+      <ul class="affiches__liste">
+        <li><a class="affiche" href="assets/img/petit-prince.webp" data-lightbox data-cursor data-title="Le Petit Prince" data-meta="affiche">
+          <img src="assets/img/petit-prince.webp" alt="Le Petit Prince, affiche" width="737" height="1080" loading="lazy">
+          <span><b>Le Petit Prince</b>, affiche</span>
+        </a></li>
+        <li><a class="affiche" href="assets/img/squeezie.webp" data-lightbox data-cursor data-title="Squeezie" data-meta="illustration">
+          <img src="assets/img/squeezie.webp" alt="Squeezie, illustration" width="1200" height="675" loading="lazy">
+          <span><b>Squeezie</b>, illustration</span>
+        </a></li>
+        <li><a class="affiche" href="assets/img/armor-identite.webp" data-lightbox data-cursor data-title="Armor Calistenics" data-meta="planche d’identité">
+          <img src="assets/img/armor-identite.webp" alt="Armor Calistenics, planche d’identité" width="1200" height="675" loading="lazy">
+          <span><b>Armor Calistenics</b>, planche d’identité</span>
+        </a></li>
+      </ul>
     </div>
   </section>
 
   <!-- MOI -->
   <section class="moi wrap" id="moi">
-    <div class="moi__text">
-      <h2 class="h2"><svg class="flower h2__flower"><use href="#flower"/></svg><span class="h2__word">Moi</span></h2>
-      <p class="moi__p">Salut, moi c'est Matthieu. Je suis passionné d'entrepreneuriat et d'optimisation grâce à l'IA. C'est pour ça qu'aujourd'hui je construis des sites pour aider des entrepreneurs à se mettre en valeur et à être visibles sur internet. Si ça vous intéresse, contactez-moi !</p>
-      <!-- Le CV change avec la couleur du site (voir THEMES dans js/main.js) -->
-      <a class="btn moi__cv" data-cv href="assets/cv/cv-matthieu-bayle-vert.pdf" target="_blank" rel="noopener" data-squircle data-magnetic>
-        <span class="btn__roll"><span>Mon CV</span><span aria-hidden="true">Mon CV</span></span>
-      </a>
-    </div>
-    <div class="moi__stack">
-      <div class="moi__links" id="moi-links">
-        <!-- Remplace le lien LinkedIn par ton profil -->
-        <a class="moi__link" href="https://www.linkedin.com/" target="_blank" rel="noopener" tabindex="-1"><span>LinkedIn</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg></a>
-        <a class="moi__link" href="https://github.com/MatthiCode" target="_blank" rel="noopener" tabindex="-1"><span>GitHub</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg></a>
-        <!-- Remplace le lien Instagram par ton profil -->
-        <a class="moi__link" href="https://www.instagram.com/" target="_blank" rel="noopener" tabindex="-1"><span>Instagram</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg></a>
+    <svg class="fond" data-tourne style="--l:20vmin;right:-6vmin;top:6vmin" viewBox="-70.9 -68.1 136.0 124.8" aria-hidden="true"><use href="#flower" x="-70.9" y="-68.1" width="136.0" height="124.8"/></svg>
+    <button class="moi__photo" type="button" aria-pressed="false" aria-label="Ouvrir la photo en grand">
+      <img src="assets/img/moi.webp" alt="Portrait de Matthieu en costume, au miroir" width="900" height="1600" loading="lazy">
+    </button>
+    <div class="moi__texte">
+      <h2 class="h2"><svg class="flower h2__flower" aria-hidden="true"><use href="#flower"/></svg><span class="h2__word">Moi</span></h2>
+      <p class="moi__p">Salut, moi c’est Matthieu. Je suis passionné d’entrepreneuriat et d’optimisation grâce à l’IA. C’est pour ça que je construis des sites pour aider des entrepreneurs à se mettre en valeur et à être visibles sur internet.</p>
+      <div class="moi__liens">
+        <!-- Le CV change avec la couleur du site (voir THEMES dans js/main.js) -->
+        <a class="btn" data-cv href="assets/cv/cv-matthieu-bayle-vert.pdf" target="_blank" rel="noopener" data-squircle data-magnetic>
+          <span class="btn__roll"><span>Mon CV</span><span aria-hidden="true">Mon CV</span></span>
+        </a>
+        <a class="lien" href="https://github.com/MatthiCode" target="_blank" rel="noopener"><span>GitHub</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg></a>
+        <!-- LinkedIn et Instagram : mets l'adresse de ton profil et enlève les marques de commentaire (pareil dans le pied de page)
+        <a class="lien" href="https://www.linkedin.com/in/TON-PROFIL" target="_blank" rel="noopener"><span>LinkedIn</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg></a>
+        <a class="lien" href="https://www.instagram.com/TON-PROFIL" target="_blank" rel="noopener"><span>Instagram</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg></a>
+        -->
       </div>
-      <button class="moi__photo" type="button" aria-expanded="false" aria-controls="moi-links" aria-label="Afficher mes liens LinkedIn et GitHub" data-squircle>
-        <img src="assets/img/moi.webp" alt="Portrait de Matthieu en costume" width="900" height="1600">
-        <span class="moi__hint" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-      </button>
-    </div>
-  </section>
-
-  <!-- PROJETS -->
-  <section class="projets" id="projets">
-    <div class="wrap">
-      <h2 class="h2"><svg class="flower h2__flower"><use href="#flower"/></svg><span class="h2__word">Projets</span></h2>
-    </div>
-
-    <div class="rail">
-      <ul class="cards" id="cards">
-        <li class="card">
-          <a class="card__media" data-squircle data-cursor href="https://matthicode.github.io/Freiz/" target="_blank" rel="noopener"
-             data-title="Freiz, compote énergisante" data-meta="2025 · Entrepreneuriat">
-            <img src="assets/img/freiz-site.webp" alt="" width="1600" height="800" loading="lazy" style="object-position:62% 50%">
-            <span class="card__tag"><b>Freiz</b><small>Compote énergisante</small></span>
-          </a>
-          <span class="card__badge" aria-hidden="true"><svg class="flower"><use href="#flower"/></svg></span>
-        </li>
-        <li class="card">
-          <a class="card__media" data-squircle data-cursor href="https://matthicode.github.io/quemen-hair/" target="_blank" rel="noopener"
-             data-title="Quemen'Hair, site du salon" data-meta="2026 · Coiffure, site vitrine">
-            <img src="assets/img/quemen-hair.webp" alt="" width="1536" height="789" loading="lazy" style="object-position:30% 50%">
-            <span class="card__tag"><b>Quemen'Hair</b><small>Site du salon</small></span>
-          </a>
-          <span class="card__badge" aria-hidden="true"><svg class="flower"><use href="#flower"/></svg></span>
-        </li>
-        <li class="card">
-          <a class="card__media" data-squircle data-cursor href="https://matthicode.github.io/ArmorCallisthenics/" target="_blank" rel="noopener"
-             data-title="Armor Calistenics, site du collectif" data-meta="2026 · Sport, collectif">
-            <img src="assets/img/armor.webp" alt="" width="1600" height="900" loading="lazy" style="object-position:35% 50%">
-            <span class="card__tag"><b>Armor Calistenics</b><small>Site du collectif</small></span>
-          </a>
-          <span class="card__badge" aria-hidden="true"><svg class="flower"><use href="#flower"/></svg></span>
-        </li>
-        <li class="card">
-          <a class="card__media" data-squircle data-cursor href="https://matthicode.github.io/Jeu/" target="_blank" rel="noopener"
-             data-title="Les 5 Cadenas, jeu coopératif" data-meta="2026 · Jeu vidéo">
-            <img src="assets/img/jeu.webp" alt="" width="1015" height="855" loading="lazy">
-            <span class="card__tag"><b>Les 5 Cadenas</b><small>Jeu coopératif</small></span>
-          </a>
-          <span class="card__badge" aria-hidden="true"><svg class="flower"><use href="#flower"/></svg></span>
-        </li>
-        <li class="card">
-          <a class="card__media" data-squircle data-cursor href="https://matthicode.github.io/Effetinsta/" target="_blank" rel="noopener"
-             data-title="Corde de mains" data-meta="2026 · Expérience interactive">
-            <img src="assets/img/corde-de-mains.webp" alt="" width="1200" height="675" loading="lazy">
-            <span class="card__tag"><b>Corde de mains</b><small>Expérience interactive</small></span>
-          </a>
-          <span class="card__badge" aria-hidden="true"><svg class="flower"><use href="#flower"/></svg></span>
-        </li>
-        <li class="card">
-          <a class="card__media" data-squircle data-cursor href="assets/img/petit-prince.webp" data-lightbox
-             data-title="Le Petit Prince, affiche" data-meta="Création graphique">
-            <img src="assets/img/petit-prince.webp" alt="" width="737" height="1080" loading="lazy" style="object-position:50% 60%">
-            <span class="card__tag"><b>Le Petit Prince</b><small>Affiche</small></span>
-          </a>
-          <span class="card__badge" aria-hidden="true"><svg class="flower"><use href="#flower"/></svg></span>
-        </li>
-        <li class="card">
-          <a class="card__media" data-squircle data-cursor href="assets/img/squeezie.webp" data-lightbox
-             data-title="Squeezie, illustration" data-meta="Création graphique">
-            <img src="assets/img/squeezie.webp" alt="" width="1200" height="675" loading="lazy" style="object-position:70% 50%">
-            <span class="card__tag"><b>Squeezie</b><small>Illustration</small></span>
-          </a>
-          <span class="card__badge" aria-hidden="true"><svg class="flower"><use href="#flower"/></svg></span>
-        </li>
-      </ul>
-
-      <button class="next prev is-start" type="button" aria-label="Projets précédents">
-        <svg class="flower"><use href="#flower"/></svg>
-        <span class="next__disc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></span>
-      </button>
-      <button class="next" type="button" aria-label="Projets suivants">
-        <svg class="flower"><use href="#flower"/></svg>
-        <span class="next__disc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-      </button>
-    </div>
-
-    <div class="rail__dots" id="rail-dots" role="tablist" aria-label="Aller à un projet"></div>
-
-    <div class="projets__cta wrap">
-      <button class="btn btn--all" type="button" id="all-open" data-squircle data-magnetic>
-        <span class="btn__roll"><span>Tous les projets</span><span aria-hidden="true">Tous les projets</span></span>
-      </button>
     </div>
   </section>
 
   <!-- PARCOURS -->
-  <section class="parcours" id="parcours" aria-labelledby="parcours-title">
+  <section class="parcours wrap" id="parcours" aria-labelledby="parcours-title">
+    <svg class="fond" data-tourne style="--l:44vmin;left:-20vmin;top:0" viewBox="-70.9 -68.1 136.0 124.8" aria-hidden="true"><use href="#flower" x="-70.9" y="-68.1" width="136.0" height="124.8"/></svg>
+    <svg class="fond" data-tourne style="--l:15vmin;right:4vmin;bottom:-12vmin" viewBox="-70.9 -68.1 136.0 124.8" aria-hidden="true"><use href="#flower" x="-70.9" y="-68.1" width="136.0" height="124.8"/></svg>
     <div class="pflower" id="pflower">
       <svg class="pflower__svg" viewBox="-210 -210 420 420" role="group" aria-label="Mon parcours, de 2022 à 2026">
         <circle class="pflower__core" r="104"/>
@@ -261,18 +241,23 @@
         <span class="pflower__detail"><small></small><b></b></span>
       </div>
     </div>
-    <p class="parcours__desc" id="parcours-desc" aria-live="polite">Survole ou touche une fleur pour voir les étapes.</p>
+    <div class="parcours__desc" id="parcours-desc" aria-live="polite">
+      <p class="parcours__an">2026</p>
+      <h3>BUT MMI, Lannion</h3>
+      <p>L’année la plus chargée. BUT MMI à l’IUT de Lannion, Université de Rennes. Armor Calistenics, Quemen’Hair, mon portfolio actuel, du contenu dev perso et dev web, et un carousel maker pour Maxime Lim.</p>
+    </div>
   </section>
 
 </main>
 
+<!-- commun:pied -->
 <footer class="foot" id="contact">
   <div class="foot__panel" data-squircle>
     <div class="foot__top">
       <div class="foot__intro">
         <p class="foot__kicker">Contact</p>
         <h2 class="foot__title">Un projet en tête ?<br>Parlons-en.</h2>
-        <p class="foot__lead">Si tu as un projet et que tu as apprécié mon profil, je serais ravie de te rejoindre pour t’aider.</p>
+        <p class="foot__lead">Un site, une app, une idée un peu folle : raconte-moi, je te réponds par e-mail.</p>
         <div class="foot__contact" id="foot-contact">
           <span class="goo" aria-hidden="true"><i class="goo__a"></i><i class="goo__bridge"></i><i class="goo__b"></i></span>
           <div class="foot__row">
@@ -316,8 +301,8 @@
       <div class="foot__col">
         <h3>Navigation</h3>
         <ul>
-          <li><a href="#moi">Moi</a></li>
           <li><a href="#projets">Projets</a></li>
+          <li><a href="#moi">Moi</a></li>
           <li><a href="#parcours">Parcours</a></li>
           <li><a data-cv href="assets/cv/cv-matthieu-bayle-vert.pdf" target="_blank" rel="noopener">Mon CV (PDF)</a></li>
         </ul>
@@ -325,9 +310,9 @@
       <div class="foot__col">
         <h3>Me suivre</h3>
         <ul>
-          <li><a href="https://www.linkedin.com/" target="_blank" rel="noopener">LinkedIn</a></li>
           <li><a href="https://github.com/MatthiCode" target="_blank" rel="noopener">GitHub</a></li>
-          <li><a href="https://www.instagram.com/" target="_blank" rel="noopener">Instagram</a></li>
+          <!-- <li><a href="https://www.linkedin.com/in/TON-PROFIL" target="_blank" rel="noopener">LinkedIn</a></li>
+          <li><a href="https://www.instagram.com/TON-PROFIL" target="_blank" rel="noopener">Instagram</a></li> -->
         </ul>
       </div>
     </div>
@@ -339,26 +324,14 @@
     </div>
   </div>
 </footer>
+<!-- /commun:pied -->
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-
-<!-- Tous les projets -->
-<div class="all" id="all" role="dialog" aria-modal="true" aria-label="Tous les projets" hidden>
-  <div class="all__inner" data-lenis-prevent>
-    <div class="all__bar wrap">
-      <h2 class="h2"><svg class="flower h2__flower"><use href="#flower"/></svg><span>Projets</span></h2>
-      <button class="btn" type="button" id="all-close" data-squircle>
-        <span class="btn__roll"><span>Fermer</span><span aria-hidden="true">Fermer</span></span>
-      </button>
-    </div>
-    <ul class="all__grid wrap" id="all-grid"></ul>
-  </div>
-</div>
 
 <!-- Visionneuse -->
 <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Aperçu du projet" hidden>
   <figure class="lightbox__fig" data-squircle>
-    <img src="" alt="">
+    <img alt="">
     <figcaption></figcaption>
   </figure>
   <button class="lightbox__close btn" type="button" data-squircle><span>Fermer</span></button>
@@ -369,6 +342,7 @@
 <script src="vendor/SplitText.min.js"></script>
 <script src="vendor/lenis.min.js"></script>
 <script src="vendor/squircle.min.js"></script>
-<script src="js/main.js?v=7cd3cd96"></script>
+<script src="js/fleur.js?v=41de5111"></script>
+<script src="js/main.js?v=b3016073"></script>
 </body>
 </html>

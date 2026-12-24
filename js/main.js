@@ -78,7 +78,7 @@
     $$(".btn").forEach((b) => b.addEventListener("pointerenter", () => setState("hide")));
   }
 
-  /* ---------- Pastilles « liquid glass » : la lentille glisse sous la pastille active (hero et projets) ---------- */
+  /* ---------- Pastilles « liquid glass » : la lentille glisse sous la pastille active ---------- */
   const glassDots = (box, btns, { fit = false } = {}) => {
     const lens = document.createElement("span");
     lens.className = "rail__lens";
@@ -117,124 +117,224 @@
     return { move, hide, current: () => at };
   };
 
-  /* ---------- Hero : carrousel ---------- */
-  const heroFrame = $(".hero__frame");
-  const slides = $$(".slide", heroFrame);
-  const dots = $$(".dot", heroFrame);
-  const SLIDE_TIME = 5.5;
   if (window.CSS && CSS.supports && CSS.supports("backdrop-filter", "url(#lg)") && /Chrome\//.test(navigator.userAgent)) {
     document.documentElement.classList.add("lg-refract");
   }
-  const heroGlass = glassDots($(".hero__dots", heroFrame), dots);
-  let cur = 0, busy = false, progress = null;
-  heroGlass.move(0, true);
-  ["resize", "load"].forEach((t) => window.addEventListener(t, () => heroGlass.move(cur, true)));
+  const accent = () => getComputedStyle(document.documentElement).getPropertyValue("--accent").trim();
+  const borne = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const doux = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
-  const startProgress = () => {
-    if (reduce) return;
-    progress && progress.kill();
-    progress = gsap.to({}, { duration: SLIDE_TIME, onComplete: () => go((cur + 1) % slides.length) });
-  };
+  /* ---------- Accueil : la fleur en 3D, puis la traversée ---------- */
+  const initHero = () => {
+    const hero = $(".hero");
+    if (!hero) return;
+    const scene = $(".hero__scene", hero), toile = $(".hero__toile", hero), place = $(".hero__a", hero);
+    const lettres = $$(".hero__l", hero), bas = $(".hero__bas", hero), dire = $(".hero__dire", hero), logo = $(".logo");
+    const f = window.Fleur && Fleur.creer(toile);
+    const lettresI = $$(".hero__l i", hero);
+    if (!f) { // pas de WebGL : la mascotte dessinée reste en place
+      gsap.from(lettresI, { yPercent: 110, duration: 1.2, stagger: 0.08, ease: "expo.out" });
+      gsap.from($(".mascot", place), { scale: 0, rotation: -200, transformOrigin: "50% 50%", duration: 1.3, ease: "back.out(1.5)" });
+      return;
+    }
+    hero.classList.add("en-3d");
+    if (!reduce) hero.classList.add("traverse");
+    f.couleur(accent());
 
-  const go = (n, forcedDir) => {
-    if (busy || n === cur) return;
-    busy = true;
-    progress && progress.kill();
-    const from = slides[cur], to = slides[n];
-    const dir = forcedDir || (n > cur || (cur === slides.length - 1 && n === 0) ? 1 : -1);
-    dots.forEach((d, i) => {
-      d.classList.toggle("is-active", i === n);
-      d.setAttribute("aria-selected", i === n);
-    });
-    heroGlass.move(n);
-    // slide classique : les deux images glissent ensemble, ça freine en douceur à l'arrivée
-    gsap.set(to, { opacity: 1, visibility: "visible", zIndex: 2, xPercent: dir * 100 });
-    gsap.set(from, { zIndex: 1 });
-    const ease = "power3.out", d = 1.1;
-    gsap.timeline({
-      onComplete: () => {
-        gsap.set(from, { opacity: 0, visibility: "hidden", clearProps: "zIndex,transform" });
-        gsap.set(to, { clearProps: "zIndex,transform" });
-        from.classList.remove("is-active"); to.classList.add("is-active");
-        cur = n; busy = false; startProgress();
-      },
-    })
-      .to(to, { xPercent: 0, duration: d, ease }, 0)
-      .to(from, { xPercent: -dir * 100, duration: d, ease }, 0);
-  };
+    // mesures, au repos : où est la place de la fleur dans le mot, et quelle taille elle a
+    let M = null, p = 0;
+    const mesure = () => {
+      f.taille();
+      gsap.set([...lettres, dire], { clearProps: "transform" });
+      const b = scene.getBoundingClientRect(), a = place.getBoundingClientRect();
+      const s = a.width / 136;
+      M = { w: b.width, h: b.height, x: a.left - b.left + a.width / 2 + 2.9 * s, y: a.top - b.top + a.height / 2 + 5.7 * s, s };
+      M.fin = (Math.hypot(M.w, M.h) / 2 / f.TROU) * 1.12; // échelle à laquelle le trou couvre tout l'écran
+      M.l = lettres.map((l) => { const r = l.getBoundingClientRect(); return r.left - b.left + r.width / 2 - M.x; });
+      const r = document.createRange(); r.selectNodeContents(dire);
+      const d = r.getBoundingClientRect(); M.dire = Math.hypot(d.width, d.height) / 2;
+    };
 
-  dots.forEach((d, i) => d.addEventListener("click", () => go(i)));
-  document.addEventListener("visibilitychange", () => {
-    if (!progress) return;
-    document.hidden ? progress.pause() : progress.resume();
-  });
-  // glisser (doigt ou souris) pour changer de projet, sans ouvrir le lien
-  {
-    let sx = 0, sy = 0, tracking = false, swiped = false;
-    heroFrame.addEventListener("pointerdown", (e) => {
-      if (e.target.closest(".hero__dots")) return;
-      tracking = true; swiped = false; sx = e.clientX; sy = e.clientY;
-    });
-    window.addEventListener("pointerup", (e) => {
-      if (!tracking) return;
-      tracking = false;
-      const dx = e.clientX - sx, dy = e.clientY - sy;
-      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.3) {
-        swiped = true;
-        go((cur + (dx < 0 ? 1 : slides.length - 1)) % slides.length, dx < 0 ? 1 : -1);
+    // pointeur : elle regarde, s'incline, et ses pétales bougent sur le passage
+    const ptr = { x: 0, y: 0, vu: false, t: -9 };
+    let horloge = 0, sur = -1;
+    const local = (e) => { const b = scene.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
+    window.addEventListener("pointermove", (e) => {
+      if (!M || p > 0.5) return;
+      const [x, y] = local(e), dx = x - ptr.x, dy = y - ptr.y;
+      const i = f.touche(x, y);
+      if (ptr.vu && i >= 0 && i < 5 && e.pointerType === "mouse") f.pousse(i, borne(dx * 7, -170, 170), borne(dy * 7, -170, 170), -14);
+      if ((i >= 0) !== (sur >= 0)) scene.style.cursor = i >= 0 ? "pointer" : "";
+      sur = i; ptr.x = x; ptr.y = y; ptr.vu = true; ptr.t = horloge;
+    }, { passive: true });
+
+    // clic : un pétale s'enfonce et de petites fleurs jaillissent ; sur le visage, elle tourne sur elle-même
+    let cligne = 1;
+    const jaillit = (x, y) => {
+      if (reduce) return;
+      for (let i = 0; i < 9; i++) {
+        const el = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        el.setAttribute("class", "petite"); el.setAttribute("aria-hidden", "true");
+        el.innerHTML = '<use href="#flower"/>';
+        scene.append(el);
+        const a = (i / 9) * Math.PI * 2 + Math.random(), d = 90 + Math.random() * 190, t = 0.9 + Math.random() * 0.6;
+        gsap.set(el, { x, y, scale: 0 });
+        gsap.timeline({ onComplete: () => el.remove() })
+          .to(el, { x: x + Math.cos(a) * d, duration: t, ease: "power2.out" }, 0)
+          .to(el, { y: y + Math.sin(a) * d * 0.8 - 60, duration: t * 0.45, ease: "power2.out" }, 0)
+          .to(el, { y: y + Math.sin(a) * d * 0.8 + 260, duration: t * 0.9, ease: "power2.in" }, t * 0.45)
+          .to(el, { scale: 0.5 + Math.random() * 0.8, rotation: 200 * (Math.random() - 0.5), duration: 0.35, ease: "back.out(2)" }, 0)
+          .to(el, { scale: 0, duration: 0.35, ease: "power2.in" }, t);
       }
+    };
+    scene.addEventListener("click", (e) => {
+      if (p > 0.12 || e.target.closest("a, button")) return;
+      const [x, y] = local(e), i = f.touche(x, y);
+      if (i < 0) return;
+      if (i === 5) { f.sursaute(); f.tourne(11); } else f.pince(i);
+      jaillit(x, y);
+      cligne = 0.12;
     });
-    heroFrame.addEventListener("click", (e) => { if (swiped) { e.preventDefault(); swiped = false; } }, true);
-    heroFrame.addEventListener("dragstart", (e) => e.preventDefault());
-  }
 
-  /* ---------- Moi ---------- */
+    let couleurVue = accent();
+    window.addEventListener("matth:couleur", () => {
+      const mix = gsap.utils.interpolate(couleurVue, accent()), o = { t: 0 };
+      couleurVue = accent();
+      gsap.to(o, { t: 1, duration: 0.7, ease: "power2.inOut", onUpdate: () => f.couleur(mix(o.t)) });
+      f.sursaute(); f.tourne(6);
+    });
+
+    // éclosion : les pétales s'ouvrent l'un après l'autre
+    const ne = { t: reduce ? 1 : 0 };
+    if (!reduce) {
+      f.etat.eclosion = [0, 0, 0, 0, 0];
+      gsap.to(ne, { t: 1, duration: 0.9, ease: "back.out(1.5)" });
+      [3, 4, 0, 1, 2].forEach((i, k) => gsap.to(f.etat.eclosion, { [i]: 1, duration: 1.1, delay: 0.25 + k * 0.11, ease: "elastic.out(1, 0.55)" }));
+      gsap.from(lettresI, { yPercent: 115, duration: 1.3, delay: 0.35, stagger: 0.09, ease: "expo.out" });
+      gsap.from(bas.children, { y: 34, opacity: 0, duration: 1.1, delay: 0.75, stagger: 0.09, ease: "expo.out", clearProps: "opacity,transform" });
+      f.tourne(-5);
+    }
+
+    const image = (dt) => {
+      const z = doux(borne(p / 0.86)), s = M.s * Math.pow(M.fin / M.s, z), g = s / M.s, e = f.etat;
+      const c = doux(borne(p / 0.5)), calme = 1 - borne(p / 0.35);
+      const repos = horloge - ptr.t > 2.5 || !ptr.vu;
+      const rx = repos ? Math.sin(horloge * 0.7) * 0.5 : borne((ptr.x - M.x) / (M.w * 0.45), -1, 1);
+      const ry = repos ? Math.sin(horloge * 0.9 + 1) * 0.35 : borne((ptr.y - M.y) / (M.h * 0.5), -1, 1);
+      e.x = M.x + (M.w / 2 - M.x) * c; e.y = M.y + (M.h / 2 - M.y) * c; e.s = s * ne.t;
+      e.lacet = rx * 0.5 * calme; e.tangage = -ry * 0.42 * calme;
+      e.regardX = rx; e.regardY = ry;
+      e.roulis = Math.sin(horloge * 0.5) * 0.05 * calme + p * 0.9;
+      const pau = horloge % 4.6; // clignement
+      const vise = pau > 4.42 ? 0.1 : 1;
+      cligne += ((reduce ? 1 : vise) - cligne) * (1 - Math.exp(-22 * dt));
+      e.yeux = cligne * (1 - borne((p - 0.1) / 0.14));
+      f.dessine(dt);
+      if (hero.classList.contains("traverse")) {
+        lettres.forEach((l, i) => gsap.set(l, { x: M.l[i] * (g - 1) + (e.x - M.x), y: e.y - M.y, scale: Math.min(g, 2.4) }));
+        // la phrase grandit au fond du trou, toujours plus petite que lui
+        const k = Math.min(1, (f.TROU * 0.9 * s) / M.dire);
+        gsap.set(dire, { x: e.x - M.w / 2, y: e.y - M.h / 2, scale: k, opacity: borne((p - 0.24) / 0.07) });
+      }
+    };
+
+    let visible = true, sale = true;
+    mesure();
+    // le canvas ne travaille que quand on le voit
+    new IntersectionObserver(([x]) => { visible = x.isIntersecting; }).observe(scene);
+    if (!reduce) {
+      ScrollTrigger.create({
+        trigger: hero, start: "top top", end: "bottom bottom",
+        onUpdate: (st) => {
+          p = st.progress; sale = true;
+          gsap.set(bas, { autoAlpha: 1 - borne(p / 0.09), y: -p * 260 });
+          toile.style.visibility = p > 0.9 ? "hidden" : "visible";
+        },
+        onRefresh: (st) => { p = 0; mesure(); p = st.progress; sale = true; },
+      });
+      gsap.set(logo, { autoAlpha: 0, y: -14 });
+      ScrollTrigger.create({
+        trigger: hero, start: "top+=120 top", end: "max",
+        onToggle: (st) => gsap.to(logo, { autoAlpha: st.isActive ? 1 : 0, y: st.isActive ? 0 : -14, duration: 0.5, ease: "power3.out", overwrite: "auto" }),
+      });
+      gsap.ticker.add((_, ms) => {
+        if (!visible || document.hidden || (p > 0.9 && !sale)) return;
+        const dt = Math.min(ms / 1000, 0.05);
+        horloge += dt; image(dt); sale = false;
+      });
+    } else {
+      image(0);
+      window.addEventListener("resize", () => { mesure(); image(0); });
+      window.addEventListener("matth:couleur", () => { f.couleur(accent()); image(0); });
+    }
+    document.fonts.ready.then(() => { if (p === 0) { mesure(); if (reduce) image(0); } });
+  };
+
+  /* ---------- Images en fleur : elles s'ouvrent en grand au défilement ---------- */
+  const initOuvertures = () => {
+    if (reduce || !window.Fleur) return;
+    $$("[data-ouvre]").forEach((el, i) => {
+      const coin = parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0;
+      const trace = (p) => Fleur.ouvre(el, doux(p), { coin, taille: 0.8, tour: i % 2 ? -1.2 : 1.2 });
+      ScrollTrigger.create({
+        trigger: el, start: "top 96%", end: () => `top ${innerWidth < 760 ? 52 : 40}%`, scrub: true,
+        onUpdate: (st) => trace(st.progress), onRefresh: (st) => trace(st.progress),
+      });
+    });
+  };
+
+  /* ---------- Boucles vidéo : lues seulement quand elles sont à l'écran ---------- */
+  const initBoucles = () => {
+    const vids = $$("video[data-boucle]");
+    if (reduce || (navigator.connection && navigator.connection.saveData)) return; // l'image fixe suffit
+    const io = new IntersectionObserver((es) => es.forEach(({ target: v, isIntersecting }) => {
+      if (isIntersecting) { const q = v.play(); q && q.catch(() => {}); } else v.pause();
+    }), { rootMargin: "15% 0px" });
+    vids.forEach((v) => io.observe(v));
+  };
+
+  /* ---------- Vers une page projet : l'image glisse d'une page à l'autre ---------- */
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest("a[data-projet]");
+    if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    $$("[data-ouvre], .fiche__media, .cordes").forEach((m) => (m.style.viewTransitionName = "none"));
+    const m = $(".carte__media", a);
+    if (m) m.style.viewTransitionName = "projet";
+  });
+  window.addEventListener("pageshow", (e) => { if (e.persisted) $$(".carte__media").forEach((m) => (m.style.viewTransitionName = "")); });
+
+  /* ---------- Moi : la photo est une fleur, elle s'ouvre quand on la touche ---------- */
   const initMoi = () => {
+    const photo = $(".moi__photo");
+    if (!photo) return;
     const p = $(".moi__p");
     SplitText.create(p, {
       type: "lines", mask: "lines", autoSplit: true,
-      onSplit: (self) =>
-        gsap.from(self.lines, {
-          yPercent: 115, duration: 1.1, stagger: 0.09, ease: "expo.out",
-          scrollTrigger: { trigger: p, start: "top 88%", once: true },
-        }),
+      onSplit: (self) => gsap.from(self.lines, { yPercent: 115, duration: 1.1, stagger: 0.07, ease: "expo.out", scrollTrigger: { trigger: p, start: "top 88%", once: true } }),
     });
-    gsap.from(".moi__cv", { y: 30, opacity: 0, duration: 1, delay: 0.15, ease: "expo.out", scrollTrigger: { trigger: ".moi__cv", start: "top 95%", once: true } });
+    gsap.from(".moi__liens > *", { y: 26, opacity: 0, duration: 1, stagger: 0.08, ease: "expo.out", scrollTrigger: { trigger: ".moi__liens", start: "top 96%", once: true } });
 
-    const stack = $(".moi__stack"), photo = $(".moi__photo"), links = $$(".moi__link", stack);
-    gsap.from(stack, {
-      y: 70, scale: 0.92, opacity: 0, duration: 1.4, ease: "expo.out",
-      scrollTrigger: { trigger: stack, start: "top 90%", once: true },
-    });
+    const o = { t: 0, tour: 0 };
+    let ouverte = false;
+    const trace = () => Fleur.ouvre(photo, o.t, { taille: 0.98, tour: o.tour });
+    const vers = (v) => gsap.to(o, { t: v ? 1 : 0, duration: 0.9, ease: "expo.inOut", overwrite: "auto", onUpdate: trace });
+    trace();
+    window.addEventListener("resize", trace);
     if (!reduce) {
-      gsap.fromTo($("img", photo), { yPercent: 0 }, {
-        yPercent: -15, ease: "none",
-        scrollTrigger: { trigger: stack, start: "top bottom", end: "bottom top", scrub: true },
-      });
+      ScrollTrigger.create({ trigger: photo, start: "top bottom", end: "bottom top", onUpdate: (st) => { o.tour = (st.progress - 0.5) * 1.3; if (o.t < 1) trace(); } });
+      gsap.from(photo, { scale: 0.6, rotation: -30, opacity: 0, duration: 1.4, ease: "expo.out", scrollTrigger: { trigger: photo, start: "top 86%", once: true } });
     }
-
-    // clic : la photo sort du cadre par la droite et laisse apparaître LinkedIn et GitHub
-    let open = false;
-    gsap.set(links, { opacity: 0, x: -30 });
-    const toggle = (v) => {
-      open = typeof v === "boolean" ? v : !open;
-      photo.setAttribute("aria-expanded", open);
-      links.forEach((l) => (l.tabIndex = open ? 0 : -1));
-      gsap.to(photo, { xPercent: open ? 58 : 0, duration: 1.2, ease: "expo.inOut", overwrite: "auto" });
-      // la partie visible de la photo se recadre sur le visage
-      gsap.to($("img", photo), { scale: open ? 1.5 : 1, xPercent: open ? -22 : 0, transformOrigin: "45% 36%", duration: 1.2, ease: "expo.inOut" });
-      gsap.to(links, {
-        opacity: open ? 1 : 0, x: open ? 0 : -30, duration: open ? 0.9 : 0.3,
-        stagger: open ? 0.1 : 0, delay: open ? 0.4 : 0, ease: open ? "expo.out" : "power2.in", overwrite: "auto",
-      });
-    };
-    photo.addEventListener("click", () => toggle());
-    document.addEventListener("pointerdown", (e) => { if (open && !e.target.closest(".moi__stack")) toggle(false); });
-    window.addEventListener("keydown", (e) => { if (e.key === "Escape" && open) toggle(false); });
+    photo.addEventListener("click", () => {
+      ouverte = !ouverte;
+      photo.setAttribute("aria-pressed", ouverte);
+      photo.setAttribute("aria-label", ouverte ? "Refermer la photo en fleur" : "Ouvrir la photo en grand");
+      vers(ouverte);
+    });
   };
 
   /* ---------- Titres de section : mot qui monte + fleur qui tourne ---------- */
   const initHeadings = () => {
+    gsap.utils.toArray("[data-tourne]").forEach((b) => !reduce && gsap.fromTo(b, { rotation: -40 }, { rotation: 60, ease: "none", scrollTrigger: { trigger: b, start: "top bottom", end: "bottom top", scrub: 0.6 } }));
     $$("main .h2").forEach((h) => {
       const word = $(".h2__word", h);
       const fl = $(".h2__flower", h);
@@ -253,80 +353,6 @@
     });
   };
 
-  /* ---------- Projets : rail horizontal ---------- */
-  const rail = $(".cards");
-  const cards = $$(".card", rail);
-  const nextBtn = $(".next:not(.prev)");
-
-  const initProjects = () => {
-    const rowTrigger = { trigger: ".rail", start: "top 88%", once: true };
-    gsap.from(cards, { y: 90, opacity: 0, rotate: 3, duration: 1.2, stagger: 0.12, ease: "expo.out", scrollTrigger: rowTrigger });
-    gsap.from($$(".card__badge"), { scale: 0, rotation: -120, duration: 1, stagger: 0.12, delay: 0.5, ease: "back.out(1.8)", scrollTrigger: rowTrigger });
-    gsap.from([nextBtn], { scale: 0, rotation: -120, duration: 1, delay: 0.9, ease: "back.out(1.8)", scrollTrigger: rowTrigger, clearProps: "scale,rotation" });
-
-    // boutons précédent / suivant
-    const prevBtn = $(".prev");
-    const pitch = () => (cards[1] ? cards[1].offsetLeft - cards[0].offsetLeft : rail.clientWidth * 0.8);
-    const updateEnd = () => {
-      nextBtn.classList.toggle("is-end", rail.scrollLeft + rail.clientWidth >= rail.scrollWidth - 6);
-      prevBtn.classList.toggle("is-start", rail.scrollLeft <= 6);
-    };
-    const step = (dir) => {
-      locked = -1;
-      const max = rail.scrollWidth - rail.clientWidth;
-      const idx = Math.round(rail.scrollLeft / pitch()) + dir;
-      gsap.to(rail, { scrollLeft: Math.max(0, Math.min(max, idx * pitch())), duration: 1, ease: "power3.inOut", overwrite: true });
-    };
-    nextBtn.addEventListener("click", () => step(1));
-    prevBtn.addEventListener("click", () => step(-1));
-    // pastilles : une par projet, la carte la plus proche du bord gauche est active
-    const railDots = $("#rail-dots");
-    let locked = -1; // pastille cliquée : la lentille y va tout de suite, sans repasser par les pastilles intermédiaires
-    const goTo = (i) => {
-      const max = rail.scrollWidth - rail.clientWidth;
-      locked = i;
-      gsap.to(rail, { scrollLeft: Math.max(0, Math.min(max, i * pitch())), duration: 1, ease: "power3.inOut", overwrite: true });
-    };
-    ["pointerdown", "wheel", "touchstart"].forEach((t) => rail.addEventListener(t, () => { locked = -1; }, { passive: true }));
-    const dotBtns = cards.map((c, i) => {
-      const b = document.createElement("button");
-      b.type = "button"; b.setAttribute("role", "tab"); b.setAttribute("aria-label", c.querySelector("b").textContent);
-      b.addEventListener("click", () => goTo(i));
-      railDots.appendChild(b);
-      return b;
-    });
-    const glass = glassDots(railDots, dotBtns);
-    const updateDots = (instant) => {
-      const atEnd = rail.scrollLeft + rail.clientWidth >= rail.scrollWidth - 6;
-      const cur = locked >= 0 ? locked : atEnd ? cards.length - 1 : Math.min(cards.length - 1, Math.round(rail.scrollLeft / pitch()));
-      dotBtns.forEach((b, i) => { b.classList.toggle("is-active", i === cur); b.setAttribute("aria-selected", i === cur); });
-      glass.move(cur, instant);
-    };
-    const badges = $$(".card__badge");
-    const spinBadges = () => badges.forEach((b, i) => gsap.set(b, { rotation: rail.scrollLeft * 0.25 + i * 24 }));
-    rail.addEventListener("scroll", () => { updateEnd(); updateDots(); spinBadges(); }, { passive: true });
-    window.addEventListener("resize", () => { updateEnd(); updateDots(true); });
-    updateEnd(); updateDots(true);
-    window.addEventListener("load", () => updateDots(true)); // les polices/images peuvent décaler les pastilles
-
-    // glisser à la souris
-    let down = false, startX = 0, startLeft = 0, moved = false;
-    rail.addEventListener("pointerdown", (e) => {
-      if (e.pointerType !== "mouse" || e.button !== 0) return;
-      down = true; moved = false; startX = e.clientX; startLeft = rail.scrollLeft;
-      gsap.killTweensOf(rail);
-    });
-    window.addEventListener("pointermove", (e) => {
-      if (!down) return;
-      const dx = e.clientX - startX;
-      if (!moved && Math.abs(dx) > 5) { moved = true; rail.classList.add("is-drag"); }
-      if (moved) rail.scrollLeft = startLeft - dx;
-    });
-    window.addEventListener("pointerup", () => { down = false; rail.classList.remove("is-drag"); });
-    rail.addEventListener("click", (e) => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
-    rail.addEventListener("dragstart", (e) => e.preventDefault());
-  };
-
   /* ---------- Boutons magnétiques ---------- */
   const initMagnetic = () => {
     if (!finePointer || reduce) return;
@@ -340,7 +366,6 @@
       });
       b.addEventListener("pointerleave", () => { x(0); y(0); });
     });
-    gsap.from("#all-open", { y: 30, opacity: 0, duration: 1, ease: "expo.out", scrollTrigger: { trigger: "#all-open", start: "top 95%", once: true } });
   };
 
   /* ---------- Parcours : la fleur ---------- */
@@ -359,13 +384,13 @@
 
   const initParcours = () => {
     const wrap = $("#pflower");
+    if (!wrap) return;
     const petals = $$(".petal", wrap);
     const label = $(".pflower__label", wrap);
     const detail = $(".pflower__detail", wrap);
     const dSmall = $("small", detail), dTitle = $("b", detail);
     const desc = $("#parcours-desc");
-    const DEFAULT_DESC = desc.textContent;
-    let hover = null, selected = null, shown = null;
+    let hover = null, selected = PARCOURS.length - 1, shown = null; // la dernière étape est affichée d'office
 
     // arrivée : les pétales s'ouvrent depuis le centre
     gsap.from(petals, {
@@ -375,16 +400,17 @@
     gsap.from(label, { opacity: 0, scale: 0.6, duration: 1, delay: 0.7, ease: "expo.out", scrollTrigger: { trigger: wrap, start: "top 80%", once: true } });
     gsap.from(desc, { opacity: 0, y: 20, duration: 1, delay: 1, ease: "expo.out", scrollTrigger: { trigger: wrap, start: "top 80%", once: true } });
 
+    let premier = true;
     const swapDesc = (html) => {
       gsap.killTweensOf(desc);
       gsap.to(desc, { opacity: 0, y: 8, duration: 0.18, onComplete: () => {
         desc.innerHTML = html;
-        gsap.to(desc, { opacity: 0.85, y: 0, duration: 0.4, ease: "power3.out" });
+        gsap.to(desc, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" });
       } });
     };
 
     const render = () => {
-      const active = hover ?? selected;
+      const active = hover ?? selected, change = active !== shown;
       petals.forEach((p, i) => {
         const dx = +p.dataset.dx, dy = +p.dataset.dy;
         const on = active === i;
@@ -396,7 +422,7 @@
         });
         p.classList.toggle("is-active", selected === i);
       });
-      if (active !== shown) {
+      if (change) {
         shown = active;
         if (active === null) {
           gsap.to(detail, { opacity: 0, y: -8, duration: 0.2, overwrite: true });
@@ -408,20 +434,22 @@
           gsap.fromTo(detail, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.5, delay: 0.08, ease: "power3.out", overwrite: true });
         }
       }
-      const d = PARCOURS[active ?? selected ?? -1];
-      swapDesc(d ? `<strong>${d.label || d.year}</strong> · ${d.title}<br>${d.text}` : DEFAULT_DESC);
+      if (!change || premier) { premier = false; return; }
+      const d = PARCOURS[active];
+      swapDesc(`<p class="parcours__an">${d.year}</p><h3>${d.title}</h3><p>${d.text}</p>`);
     };
 
     petals.forEach((p, i) => {
       p.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") { hover = i; render(); } });
       p.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") { hover = null; render(); } });
-      p.addEventListener("click", () => { selected = selected === i ? null : i; hover = null; render(); });
+      p.addEventListener("click", () => { selected = i; hover = null; render(); });
       p.addEventListener("focus", () => { hover = i; render(); });
       p.addEventListener("blur", () => { hover = null; render(); });
       p.addEventListener("keydown", (e) => {
-        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); selected = selected === i ? null : i; render(); }
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); selected = i; render(); }
       });
     });
+    render();
   };
 
   /* ---------- Pied de page + copie de l'email ---------- */
@@ -519,9 +547,11 @@
     brown: { name: "Marron", season: "Automne", color: "#b36800", cv: "assets/cv/cv-matthieu-bayle-marron.pdf" },
     navy: { name: "Bleu nuit", season: "Hiver", color: "#000231", cv: "assets/cv/cv-matthieu-bayle-bleu-nuit.pdf" },
   };
+  const racine = document.documentElement.dataset.racine || "";
   const initTheme = () => {
     const root = document.documentElement;
     const season = root.dataset.season || "green";
+    if (!$("#theme")) { $$("[data-cv]").forEach((a) => (a.href = racine + THEMES[root.dataset.theme || season].cv)); return; } // pages projet : couleur fixe
     const box = $("#theme"), btn = $(".theme__btn", box), pop = $("#theme-pop"), swatches = $$(".swatch", box);
     const auto = $(".theme__auto", box), seasonName = $("#season-name", box);
     const icon = $('link[rel="icon"]');
@@ -546,6 +576,7 @@
       root.classList.add("theming");
       try { localStorage.setItem("matth-theme", save ? name : ""); } catch (_) {}
       paint(name);
+      window.dispatchEvent(new Event("matth:couleur"));
       setTimeout(() => root.classList.toggle("theming", false), 800);
     };
     paint(root.dataset.theme);
@@ -692,7 +723,8 @@
       i < 0 ? navGlass.hide() : navGlass.move(i);
     };
     links.forEach((a) => {
-      const sec = $(a.getAttribute("href"));
+      const h = a.getAttribute("href"), sec = h[0] === "#" && $(h);
+      if (!sec) return;
       ScrollTrigger.create({
         trigger: sec, start: "top 55%", end: "bottom 55%",
         onToggle: (self) => {
@@ -727,54 +759,10 @@
     matchMedia("(min-width: 700px)").addEventListener("change", (m) => { if (m.matches && menu.classList.contains("is-open")) { menu.hidden = true; menu.classList.remove("is-open"); gsap.set(menu, { clearProps: "clipPath" }); burger.setAttribute("aria-expanded", "false"); lockScroll(false); } });
   };
 
-  /* ---------- Tous les projets + visionneuse ---------- */
-  const all = $("#all"), grid = $("#all-grid"), openBtn = $("#all-open"), closeBtn = $("#all-close");
+  /* ---------- Visionneuse ---------- */
   const lightbox = $("#lightbox");
-  let lastFocus = null, allBuilt = false;
-
-  const buildAll = () => {
-    if (allBuilt) return;
-    allBuilt = true;
-    cards.forEach((card) => {
-      const a = $(".card__media", card).cloneNode(true);
-      a.removeAttribute("style");
-      $(".card__tag", a)?.remove();
-      const li = document.createElement("li");
-      li.className = "all__item";
-      li.append(a);
-      const txt = document.createElement("div");
-      txt.className = "all__txt";
-      txt.innerHTML = `<span>${a.dataset.title}</span><small>${a.dataset.meta}</small>`;
-      li.append(txt);
-      grid.append(li);
-    });
-  };
-
-  const openAll = () => {
-    lastFocus = document.activeElement;
-    buildAll();
-    all.hidden = false;
-    all.classList.add("is-open");
-    squircle(all);
-    lockScroll(true);
-    gsap.fromTo(all, { clipPath: "inset(0 0 100% 0)" }, { clipPath: "inset(0 0 0% 0)", duration: 1, ease: "expo.inOut", onComplete: () => gsap.set(all, { clipPath: "none" }) });
-    gsap.from($$(".all__item", all), { y: 70, opacity: 0, duration: 1.1, stagger: 0.07, delay: 0.45, ease: "expo.out" });
-    gsap.from(".all__bar .h2__flower", { rotation: -180, scale: 0, duration: 1.1, delay: 0.5, ease: "back.out(1.6)" });
-    closeBtn.focus({ preventScroll: true });
-  };
-  const closeAll = () => {
-    gsap.to(all, {
-      clipPath: "inset(0 0 100% 0)", duration: 0.8, ease: "expo.inOut",
-      onComplete: () => {
-        all.classList.remove("is-open"); all.hidden = true;
-        lockScroll(false);
-        lastFocus && lastFocus.focus({ preventScroll: true });
-      },
-    });
-  };
-  openBtn.addEventListener("click", openAll);
-  closeBtn.addEventListener("click", closeAll);
-
+  let lastFocus = null;
+  if (lightbox) {
   const lbImg = $("img", lightbox), lbCap = $("figcaption", lightbox);
   const openLightbox = (a) => {
     lastFocus = document.activeElement;
@@ -794,7 +782,7 @@
       opacity: 0, duration: 0.3,
       onComplete: () => {
         lightbox.classList.remove("is-open"); lightbox.hidden = true;
-        if (!all.classList.contains("is-open")) lockScroll(false);
+        lockScroll(false);
         lastFocus && lastFocus.focus({ preventScroll: true });
       },
     });
@@ -808,31 +796,24 @@
   window.addEventListener("keydown", (e) => {
     if (e.key !== "Escape") return;
     if (lightbox.classList.contains("is-open")) closeLightbox();
-    else if (all.classList.contains("is-open")) closeAll();
   });
+  }
 
-  /* ---------- Intro puis démarrage ---------- */
-  const loader = $(".loader");
-  const start = () => {
-    loader.style.animation = "none";
-    initTheme(); initMascots(); initPerso(); initNav(); initMoi(); initHeadings(); initProjects(); initMagnetic(); initParcours(); initFooter();
-
-    const tl = gsap.timeline({ defaults: { ease: "expo.out" } });
-    tl.to(".loader__flower", { rotation: 360, duration: 1, ease: "power3.inOut" })
-      .to(".loader__flower", { scale: 0, duration: 0.35, ease: "power3.in" }, "-=0.2")
-      .to(loader, { yPercent: -100, duration: 0.95, ease: "expo.inOut" }, "-=0.05")
-      .from(".logo", { y: -34, opacity: 0, duration: 1.1 }, "-=0.45")
-      .from(".logo .mascot", { rotation: -270, scale: 0, duration: 1.3, ease: "back.out(1.7)" }, "<0.1")
-      .from(".nav__list, .burger, .theme", { y: -24, opacity: 0, duration: 0.9, stagger: 0.07 }, "<0.1")
-      .from(heroFrame, { y: 60, opacity: 0, duration: 1.4 }, "-=0.9")
-      .from($("img", slides[0]), { scale: 1.3, duration: 1.8 }, "<")
-      .from(".hero__dots", { y: 24, opacity: 0, duration: 0.9, ease: "power3.out" }, "-=0.9")
-      .add(() => { loader.remove(); startProgress(); ScrollTrigger.refresh(); }, "-=0.2");
+  /* ---------- Pages projet ---------- */
+  const initFiche = () => {
+    const t = $(".fiche__titre");
+    if (!t) return;
+    if (reduce) return;
+    const mots = SplitText.create(t, { type: "words,chars", mask: "words", wordsClass: "mot" });
+    gsap.from(mots.chars, { yPercent: 150, duration: 1.1, stagger: 0.025, ease: "expo.out" });
+    gsap.from(".fiche__intro > *", { y: 34, opacity: 0, duration: 1.1, delay: 0.25, stagger: 0.09, ease: "expo.out" });
+    $$(".fiche__bloc").forEach((b) => gsap.from(b.children, { y: 46, opacity: 0, duration: 1.1, stagger: 0.1, ease: "expo.out", scrollTrigger: { trigger: b, start: "top 82%", once: true } }));
   };
 
-  const heroImg = $("img", slides[0]);
-  Promise.race([
-    Promise.all([document.fonts.ready, heroImg.decode ? heroImg.decode().catch(() => {}) : Promise.resolve()]),
-    new Promise((r) => setTimeout(r, 2000)),
-  ]).then(start);
+  /* ---------- Démarrage ---------- */
+  document.fonts.ready.then(() => {
+    initTheme(); initMascots(); initPerso(); initHero(); initNav(); initOuvertures(); initFiche(); initMoi(); initHeadings(); initMagnetic(); initParcours(); initFooter(); initBoucles();
+    ScrollTrigger.refresh();
+  });
+  window.addEventListener("load", () => ScrollTrigger.refresh());
 })();
