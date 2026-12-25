@@ -21,10 +21,20 @@
       document.documentElement.setAttribute("data-season", ["green", "yellow", "brown", "navy"].indexOf(t) < 0 ? s : t);
     })();
   </script>
+  <script>
+    /* on arrive d'une autre page du site : la page naît sous la couleur de la fleur (js/passage.js) */
+    (function () {
+      try {
+        var k = "matth-passage", v = JSON.parse(sessionStorage.getItem(k)), r = document.documentElement;
+        sessionStorage.removeItem(k);
+        if (v && Date.now() - v.t < 9000) { r.style.setProperty("--voile", v.c); r.classList.add("arrive"); }
+      } catch (e) {}
+    })();
+  </script>
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
   <link rel="preload" href="../assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../css/style.css?v=e5982660">
+  <link rel="stylesheet" href="../css/style.css?v=7335043b">
 </head>
 <body>
 
@@ -90,11 +100,11 @@
     <div class="cordes" id="cordes"><canvas role="img" aria-label="Sept cordes lumineuses qui vibrent quand on passe dessus"></canvas><button class="btn cordes__son" type="button" aria-pressed="false" data-squircle><span>Activer le son</span></button></div>
     <dl class="fiche__faits"><div><dt>Année</dt><dd>2026</dd></div><div><dt>Rôle</dt><dd>Concept et développement</dd></div><div><dt>Outils</dt><dd>MediaPipe, Web Audio, Canvas</dd></div></dl>
   </div>
-  <section class="fiche__bloc wrap"><h2>De l’air qui sonne</h2><div class="fiche__prose"><p>La caméra suit les doigts. On pince des deux mains, on écarte, on relâche : la corde reste posée dans le vide. On peut en ajouter autant qu’on veut, puis en jouer du bout des doigts.</p><p>Une corde courte donne une note aiguë, une longue une note grave. Toutes restent sur une <strong>gamme pentatonique</strong> : impossible de sonner faux.</p></div></section>
+  <section class="fiche__bloc wrap"><h2>De l’air qui sonne</h2><div class="fiche__prose"><p>La caméra suit les doigts. On pince des deux mains, on écarte, on relâche : la corde reste posée dans le vide. On peut en ajouter autant qu’on veut, puis en jouer du bout des doigts.</p><p>Une corde courte donne une note aiguë, une longue une note grave. Toutes restent sur une <strong>gamme pentatonique</strong> : impossible de sonner faux.</p></div></section>
   <div class="fiche__images wrap"><div class="fiche__media" data-ouvre><video data-boucle muted loop playsinline preload="none" poster="../assets/projets/corde.webp" width="960" height="540" aria-hidden="true"><source src="../assets/projets/corde.mp4" type="video/mp4"></video></div></div>
-  <section class="fiche__bloc wrap"><h2>Une vraie corde</h2><div class="fiche__prose"><p>Chaque corde est une ligne de points reliés entre eux, qui suit l’équation d’une onde. C’est ce qui la fait onduler puis s’apaiser. Celles du haut de cette page fonctionnent pareil : passe dessus.</p><p>Et si tu colles tes deux mains l’une contre l’autre assez longtemps, il se passe autre chose.</p></div></section>
+  <section class="fiche__bloc wrap"><h2>Une vraie corde</h2><div class="fiche__prose"><p>Chaque corde est une ligne de points reliés entre eux, qui suit l’équation d’une onde. C’est ce qui la fait onduler puis s’apaiser. Celles du haut de cette page fonctionnent pareil : passe dessus.</p><p>Et si tu colles tes deux mains l’une contre l’autre assez longtemps, il se passe autre chose.</p></div></section>
 
-  <a class="suivant wrap" href="quemen-hair.html" data-projet><small>Projet suivant</small><b><svg class="flower" aria-hidden="true"><use href="#flower"/></svg><span>Quemen’Hair</span></b></a>
+  <a class="suivant wrap" href="quemen-hair.html" data-projet data-fond="#ecd9cb"><small>Projet suivant</small><b><svg class="flower" aria-hidden="true"><use href="#flower"/></svg><span>Quemen’Hair</span></b></a>
 </main>
 
 <footer class="foot" id="contact">
@@ -178,8 +188,10 @@
 <script src="../vendor/SplitText.min.js"></script>
 <script src="../vendor/lenis.min.js"></script>
 <script src="../vendor/squircle.min.js"></script>
-<script src="../js/fleur.js?v=41de5111"></script>
+<script src="../js/fleur.js?v=c5b9690c"></script>
+<script src="../js/passage.js?v=847c5a69"></script>
+<script src="../js/ciel.js?v=0ebe0c7a"></script>
 <script src="../js/cordes.js?v=d070a254"></script>
-<script src="../js/main.js?v=9331bd74"></script>
+<script src="../js/main.js?v=5f9ec091"></script>
 </body>
 </html>

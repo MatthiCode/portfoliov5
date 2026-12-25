@@ -24,10 +24,22 @@
       r.setAttribute("data-season", season);
     })();
   </script>
+  <!-- commun:arrivee -->
+  <script>
+    /* on arrive d'une autre page du site : la page naît sous la couleur de la fleur (js/passage.js) */
+    (function () {
+      try {
+        var k = "matth-passage", v = JSON.parse(sessionStorage.getItem(k)), r = document.documentElement;
+        sessionStorage.removeItem(k);
+        if (v && Date.now() - v.t < 9000) { r.style.setProperty("--voile", v.c); r.classList.add("arrive"); }
+      } catch (e) {}
+    })();
+  </script>
+  <!-- /commun:arrivee -->
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <link rel="preload" href="assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/style.css?v=e5982660">
+  <link rel="stylesheet" href="css/style.css?v=7335043b">
 </head>
 <body>
 
@@ -341,7 +353,9 @@
 <script src="vendor/SplitText.min.js"></script>
 <script src="vendor/lenis.min.js"></script>
 <script src="vendor/squircle.min.js"></script>
-<script src="js/fleur.js?v=41de5111"></script>
-<script src="js/main.js?v=9331bd74"></script>
+<script src="js/fleur.js?v=c5b9690c"></script>
+<script src="js/passage.js?v=847c5a69"></script>
+<script src="js/ciel.js?v=0ebe0c7a"></script>
+<script src="js/main.js?v=5f9ec091"></script>
 </body>
 </html>

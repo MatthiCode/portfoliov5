@@ -21,10 +21,20 @@
       document.documentElement.setAttribute("data-season", ["green", "yellow", "brown", "navy"].indexOf(t) < 0 ? s : t);
     })();
   </script>
+  <script>
+    /* on arrive d'une autre page du site : la page naît sous la couleur de la fleur (js/passage.js) */
+    (function () {
+      try {
+        var k = "matth-passage", v = JSON.parse(sessionStorage.getItem(k)), r = document.documentElement;
+        sessionStorage.removeItem(k);
+        if (v && Date.now() - v.t < 9000) { r.style.setProperty("--voile", v.c); r.classList.add("arrive"); }
+      } catch (e) {}
+    })();
+  </script>
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
   <link rel="preload" href="../assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../css/style.css?v=e5982660">
+  <link rel="stylesheet" href="../css/style.css?v=7335043b">
 </head>
 <body>
 
@@ -90,12 +100,12 @@
     <div class="fiche__media"><span class="tel"><video data-boucle muted loop playsinline preload="none" poster="../assets/projets/bearing.webp" width="468" height="1012" aria-hidden="true"><source src="../assets/projets/bearing.mp4" type="video/mp4"></video></span></div>
     <dl class="fiche__faits"><div><dt>Année</dt><dd>2026</dd></div><div><dt>Rôle</dt><dd>Produit, design et développement</dd></div><div><dt>Outils</dt><dd>JavaScript sans dépendance, PWA, Cloudflare Workers</dd></div></dl>
   </div>
-  <section class="fiche__bloc wrap"><h2>Écrire, toucher, avancer</h2><div class="fiche__prose"><p>Tu écris une tâche, Entrée, c’est ajouté. Toucher la coche. Glisser à droite la met en cours, glisser à gauche la supprime, un appui long la soulève pour la déplacer.</p><p>Pas de compte à créer, pas de publicité : <strong>tout reste sur l’appareil</strong>. L’app s’installe sur l’écran d’accueil et fonctionne hors ligne.</p></div></section>
+  <section class="fiche__bloc wrap"><h2>Écrire, toucher, avancer</h2><div class="fiche__prose"><p>Tu écris une tâche, Entrée, c’est ajouté. Toucher la coche. Glisser à droite la met en cours, glisser à gauche la supprime, un appui long la soulève pour la déplacer.</p><p>Pas de compte à créer, pas de publicité : <strong>tout reste sur l’appareil</strong>. L’app s’installe sur l’écran d’accueil et fonctionne hors ligne.</p></div></section>
   <div class="fiche__images fiche__images--tel wrap"><figure class="fiche__media"><img src="../assets/projets/bearing-liste.webp" alt="La liste des tâches du jour" width="585" height="1266" loading="lazy"></figure><figure class="fiche__media"><img src="../assets/projets/bearing-boutique.webp" alt="La boutique, avec ses coffres" width="585" height="1266" loading="lazy"></figure><figure class="fiche__media"><img src="../assets/projets/bearing-rubriques.webp" alt="Les fiches de conseils et la mascotte" width="585" height="1266" loading="lazy"></figure></div>
   <section class="fiche__bloc wrap"><h2>Une raison de revenir</h2><div class="fiche__prose"><p>Une tâche faite rapporte de l’xp. Il y a dix rangs, une flamme qui grandit avec la série de jours, des coffres à ouvrir et une mascotte à habiller.</p><p>Et un <strong>mode calme</strong> qui coupe toutes les animations, parce qu’une app de productivité ne doit pas devenir une distraction.</p></div></section>
-  <section class="fiche__bloc wrap"><h2>Le dur est invisible</h2><div class="fiche__prose"><p>Deux téléphones modifiés hors ligne ? Les deux versions sont <strong>fusionnées tâche par tâche</strong>, sans perdre un ajout ni compter l’xp deux fois.</p><p>Les rappels arrivent même quand l’app est fermée : un petit serveur envoie des notifications chiffrées, dont la signature est écrite à la main. Les tâches peuvent aussi partir vers Google Agenda et Notion.</p></div></section>
+  <section class="fiche__bloc wrap"><h2>Le dur est invisible</h2><div class="fiche__prose"><p>Deux téléphones modifiés hors ligne ? Les deux versions sont <strong>fusionnées tâche par tâche</strong>, sans perdre un ajout ni compter l’xp deux fois.</p><p>Les rappels arrivent même quand l’app est fermée : un petit serveur envoie des notifications chiffrées, dont la signature est écrite à la main. Les tâches peuvent aussi partir vers Google Agenda et Notion.</p></div></section>
 
-  <a class="suivant wrap" href="ile-royale.html" data-projet><small>Projet suivant</small><b><svg class="flower" aria-hidden="true"><use href="#flower"/></svg><span>Île Royale</span></b></a>
+  <a class="suivant wrap" href="ile-royale.html" data-projet data-fond="#2f7a3d"><small>Projet suivant</small><b><svg class="flower" aria-hidden="true"><use href="#flower"/></svg><span>Île Royale</span></b></a>
 </main>
 
 <footer class="foot" id="contact">
@@ -179,7 +189,9 @@
 <script src="../vendor/SplitText.min.js"></script>
 <script src="../vendor/lenis.min.js"></script>
 <script src="../vendor/squircle.min.js"></script>
-<script src="../js/fleur.js?v=41de5111"></script>
-<script src="../js/main.js?v=9331bd74"></script>
+<script src="../js/fleur.js?v=c5b9690c"></script>
+<script src="../js/passage.js?v=847c5a69"></script>
+<script src="../js/ciel.js?v=0ebe0c7a"></script>
+<script src="../js/main.js?v=5f9ec091"></script>
 </body>
 </html>

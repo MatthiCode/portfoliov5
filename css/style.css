@@ -213,6 +213,8 @@ section[id], footer[id] { scroll-margin-top: var(--nav-h); }
   position: relative; background: var(--accent); color: var(--on-accent); border-radius: 28px; overflow: hidden;
   padding: calc(var(--u) * 46) calc(var(--u) * 44) 0;
 }
+.foot__panel { isolation: isolate; }
+.foot__air { position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
 .foot__top {
   display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; column-gap: 24px;
   border-bottom: 2px solid color-mix(in srgb, var(--on-accent) 28%, transparent);
@@ -356,7 +358,19 @@ section[id], footer[id] { scroll-margin-top: var(--nav-h); }
 .saut:focus { top: 12px; }
 
 /* ---------- Accueil : la fleur en 3D ---------- */
-.hero__scene { position: relative; overflow: hidden; }
+/* le ciel : ses couleurs viennent de la hauteur du soleil à Lannion (js/ciel.js) */
+.hero__scene { position: relative; overflow: hidden; background: linear-gradient(var(--ciel-haut, #fff), var(--ciel-bas, #fff)); }
+.hero__air { position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
+.hero__marque, .hero__qui, .hero__dire { transition: color .6s; }
+/* la nuit, le nom, la fleur et le bouton deviennent clairs */
+.hero.nuit { --accent: #fff; --ink: #fff; --on-accent: #000231; --accent-dark: #d5daff; }
+html[data-theme="yellow"] .hero.nuit { --accent: #ffe03a; --ink: #fff7cf; --on-accent: #2b2400; --accent-dark: #fff2a0; }
+html[data-theme="green"] .hero.nuit { --accent: #cdeba6; --ink: #f0fae3; --on-accent: #143100; --accent-dark: #e6f7cf; }
+html[data-theme="brown"] .hero.nuit { --accent: #ffb75c; --ink: #fff0dc; --on-accent: #3a1f00; --accent-dark: #ffd296; }
+.top.is-nuit { --on-accent: #fff; }
+/* verre sombre : lisible sur la nuit comme sur la grande fleur claire qui passe derrière */
+.top.is-nuit .logo, .top.is-nuit .theme__btn, .top.is-nuit .burger, .top.is-nuit .nav__list { background: rgba(9, 12, 48, .5); }
+html.ciel-nuit .cursor__flower { color: #fff; }
 .hero__vue { position: relative; height: 100vh; height: 100svh; min-height: 520px; padding: var(--nav-h) var(--pad) calc(var(--pad) + 2px); display: flex; flex-direction: column; }
 .hero__toile { display: none; position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; }
 .hero__marque {
@@ -370,7 +384,7 @@ section[id], footer[id] { scroll-margin-top: var(--nav-h); }
 .hero__a { flex: none; width: .67em; margin: .11em .01em 0 0; cursor: pointer; }
 .hero__a .mascot { width: 100%; }
 .hero__bas { position: relative; z-index: 3; display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; }
-.hero__qui { max-width: 24em; font-size: clamp(17px, 1.65vw, 25px); font-weight: 700; line-height: 1.18; letter-spacing: -0.035em; text-wrap: balance; }
+.hero__qui { color: var(--ink); max-width: 24em; font-size: clamp(17px, 1.65vw, 25px); font-weight: 700; line-height: 1.18; letter-spacing: -0.035em; text-wrap: balance; }
 .hero__qui strong { display: block; font-weight: 900; }
 .hero__dire i { font-style: normal; }
 .hero__dire {
@@ -489,7 +503,7 @@ section[id], footer[id] { scroll-margin-top: var(--nav-h); }
 .fiche__media { position: relative; overflow: hidden; border-radius: 28px; background: var(--fond, #eee); }
 .fiche__media > video, .fiche__media > img { display: block; width: 100%; height: auto; }
 .fiche__une { margin-top: clamp(30px, 4.4vw, 72px); }
-.fiche__une .fiche__media { aspect-ratio: 16 / 9; view-transition-name: projet; }
+.fiche__une .fiche__media { aspect-ratio: 16 / 9; }
 .fiche__une .fiche__media > video { position: absolute; inset: 0; height: 100%; object-fit: cover; }
 .fiche__faits { display: flex; flex-wrap: wrap; gap: 20px clamp(28px, 5vw, 90px); margin: 26px 0 0; }
 .fiche__faits dt { font-size: 14px; font-weight: 600; letter-spacing: -0.01em; opacity: .7; }
@@ -536,13 +550,14 @@ html[data-projet="corde"] .top.is-inverse .logo, html[data-projet="corde"] .top.
 html[data-projet="corde"] .nav__link:hover { background: rgba(0,0,0,.08); }
 
 /* instrument de la page « Corde de mains » */
-.cordes { position: relative; aspect-ratio: 16 / 9; border-radius: 28px; overflow: hidden; background: #0d0f1a; view-transition-name: projet; }
+.cordes { position: relative; aspect-ratio: 16 / 9; border-radius: 28px; overflow: hidden; background: #0d0f1a; }
 .cordes canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; cursor: crosshair; }
 .cordes__son { position: absolute; right: 18px; bottom: 18px; }
 @media (max-width: 759px) { .cordes { aspect-ratio: 4 / 5; border-radius: 24px; } }
 
-/* ---------- Passage d'une page à l'autre : l'image du projet glisse à sa place ---------- */
-@view-transition { navigation: auto; }
-::view-transition-group(projet) { animation-duration: .7s; animation-timing-function: cubic-bezier(.22, 1, .36, 1); }
-::view-transition-old(root), ::view-transition-new(root) { animation-duration: .35s; }
-@media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
+/* ---------- Passage d'une page à l'autre : la fleur couvre l'écran, puis s'ouvre (js/passage.js) ---------- */
+.voile, html.arrive::before { position: fixed; left: 0; top: 0; width: 100%; height: calc(100vh + 200px); z-index: 95; }
+.voile { will-change: clip-path; }
+/* la page suivante naît sous la couleur du projet ; si le script manque, le voile s'efface tout seul */
+html.arrive::before { content: ""; background: var(--voile); animation: voile-part .4s 4s forwards; }
+@keyframes voile-part { to { opacity: 0; visibility: hidden; } }

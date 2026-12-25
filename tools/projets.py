@@ -144,6 +144,13 @@ PROJETS = [
 FLECHE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg>'
 FLEUR = '<svg class="flower" aria-hidden="true"><use href="#flower"/></svg>'
 index = (RACINE / "index.html").read_text()
+# couleur de fond de chaque projet, lue dans le CSS : c'est celle de la fleur qui s'ouvre au clic
+FOND = dict(re.findall(r'html\[data-projet="(\w+)"\][^\n]*--fond: (#\w+)', (RACINE / "css/style.css").read_text()))
+
+
+def fr(t):
+    """Espaces insécables du français : jamais de « ? » ou de guillemet seul en début de ligne."""
+    return re.sub(r" (?=[?!:;»])", "\u00a0", t).replace("« ", "«\u00a0")
 
 
 def entre(debut, fin):
@@ -186,7 +193,7 @@ def une(u):
 
 def bloc(b):
     if b[0] == "texte":
-        return f'<section class="fiche__bloc wrap"><h2>{b[1]}</h2><div class="fiche__prose">' + "".join(f"<p>{p}</p>" for p in b[2]) + "</div></section>"
+        return f'<section class="fiche__bloc wrap"><h2>{b[1]}</h2><div class="fiche__prose">' + "".join(f"<p>{fr(p)}</p>" for p in b[2]) + "</div></section>"
     if b[0] == "video":
         return f'<div class="fiche__images wrap"><div class="fiche__media" data-ouvre>{video(*b[1:])}</div></div>'
     n = len(b[1])
@@ -226,6 +233,7 @@ def page(p, suiv):
       document.documentElement.setAttribute("data-season", ["green", "yellow", "brown", "navy"].indexOf(t) < 0 ? s : t);
     }})();
   </script>
+  {entre("<!-- commun:arrivee -->", "<!-- /commun:arrivee -->").strip()}
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
   <link rel="preload" href="../assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -247,7 +255,7 @@ def page(p, suiv):
   <header class="fiche__tete wrap">
     <h1 class="fiche__titre">{p["nom"]}</h1>
     <div class="fiche__intro">
-      <p class="fiche__phrase">{p["phrase"]}</p>
+      <p class="fiche__phrase">{fr(p["phrase"])}</p>
       <div class="fiche__liens">
         <a class="lien" href="{p["code"]}" target="_blank" rel="noopener"><span>Le code</span>{FLECHE}</a>
         <a class="btn" href="{p["lien"]}" target="_blank" rel="noopener" data-squircle data-magnetic><span class="btn__roll"><span>{p["bouton"]}</span><span aria-hidden="true">{p["bouton"]}</span></span></a>
@@ -260,7 +268,7 @@ def page(p, suiv):
   </div>
   {(chr(10) + "  ").join(bloc(b) for b in p["corps"])}
 
-  <a class="suivant wrap" href="{suiv["page"]}.html" data-projet><small>Projet suivant</small><b>{FLEUR}<span>{suiv["nom"]}</span></b></a>
+  <a class="suivant wrap" href="{suiv["page"]}.html" data-projet data-fond="{FOND[suiv["cle"]]}"><small>Projet suivant</small><b>{FLEUR}<span>{suiv["nom"]}</span></b></a>
 </main>
 
 {vers_page(entre("<!-- commun:pied -->", "<!-- /commun:pied -->")).strip()}
@@ -273,6 +281,8 @@ def page(p, suiv):
 <script src="../vendor/lenis.min.js"></script>
 <script src="../vendor/squircle.min.js"></script>
 <script src="../js/fleur.js"></script>
+<script src="../js/passage.js"></script>
+<script src="../js/ciel.js"></script>
 {'<script src="../js/cordes.js"></script>' + chr(10) if corde else ""}<script src="../js/main.js"></script>
 </body>
 </html>

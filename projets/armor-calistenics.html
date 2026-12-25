@@ -21,10 +21,20 @@
       document.documentElement.setAttribute("data-season", ["green", "yellow", "brown", "navy"].indexOf(t) < 0 ? s : t);
     })();
   </script>
+  <script>
+    /* on arrive d'une autre page du site : la page naît sous la couleur de la fleur (js/passage.js) */
+    (function () {
+      try {
+        var k = "matth-passage", v = JSON.parse(sessionStorage.getItem(k)), r = document.documentElement;
+        sessionStorage.removeItem(k);
+        if (v && Date.now() - v.t < 9000) { r.style.setProperty("--voile", v.c); r.classList.add("arrive"); }
+      } catch (e) {}
+    })();
+  </script>
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
   <link rel="preload" href="../assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../css/style.css?v=e5982660">
+  <link rel="stylesheet" href="../css/style.css?v=7335043b">
 </head>
 <body>
 
@@ -90,13 +100,13 @@
     <div class="fiche__media large"><video data-boucle muted loop playsinline preload="none" poster="../assets/projets/armor.webp" width="1120" height="630" aria-hidden="true"><source src="../assets/projets/armor.mp4" type="video/mp4"></video></div>
     <dl class="fiche__faits"><div><dt>Année</dt><dd>2026</dd></div><div><dt>Rôle</dt><dd>Cofondateur, identité, design et développement</dd></div><div><dt>Outils</dt><dd>HTML, CSS, JS</dd></div></dl>
   </div>
-  <section class="fiche__bloc wrap"><h2>Un E en trois barres</h2><div class="fiche__prose"><p>Armor, c’est la côte bretonne, et l’armure qu’on se construit. Dans le logo, le E de Calistenics devient trois barres : un clin d’œil à la Bretagne et aux <strong>barres de traction</strong>.</p><p>Le rouge pour la force, l’ivoire pour l’équilibre, et des titres larges, posés au sol comme des appuis.</p></div></section>
+  <section class="fiche__bloc wrap"><h2>Un E en trois barres</h2><div class="fiche__prose"><p>Armor, c’est la côte bretonne, et l’armure qu’on se construit. Dans le logo, le E de Calistenics devient trois barres : un clin d’œil à la Bretagne et aux <strong>barres de traction</strong>.</p><p>Le rouge pour la force, l’ivoire pour l’équilibre, et des titres larges, posés au sol comme des appuis.</p></div></section>
   <div class="fiche__images wrap"><figure class="fiche__media" data-ouvre><img src="../assets/img/armor-identite.webp" alt="La planche d’identité : logo, couleurs, polices et motifs" width="1200" height="675" loading="lazy"></figure></div>
-  <section class="fiche__bloc wrap"><h2>La mise en page s’entraîne aussi</h2><div class="fiche__prose"><p>Sur le site, la planche est tracée avec ses vrais angles : 45 degrés pour les bras, 30 pour le pied. Et dans la liste des exercices, chaque barre s’allonge avec la difficulté.</p></div></section>
+  <section class="fiche__bloc wrap"><h2>La mise en page s’entraîne aussi</h2><div class="fiche__prose"><p>Sur le site, la planche est tracée avec ses vrais angles : 45 degrés pour les bras, 30 pour le pied. Et dans la liste des exercices, chaque barre s’allonge avec la difficulté.</p></div></section>
   <div class="fiche__images fiche__images--2 wrap"><figure class="fiche__media"><img src="../assets/projets/armor-planche.webp" alt="La page La callisthénie et le tracé de la planche" width="1280" height="720" loading="lazy"></figure><figure class="fiche__media"><img src="../assets/projets/armor-barres.webp" alt="Les exercices, en barres de plus en plus longues" width="1280" height="720" loading="lazy"></figure></div>
-  <section class="fiche__bloc wrap"><h2>Et dans la vraie vie</h2><div class="fiche__prose"><p>Le projet ne s’arrête pas à l’écran : un dossier présente à la mairie l’installation de structures à Lannion.</p></div></section>
+  <section class="fiche__bloc wrap"><h2>Et dans la vraie vie</h2><div class="fiche__prose"><p>Le projet ne s’arrête pas à l’écran : un dossier présente à la mairie l’installation de structures à Lannion.</p></div></section>
 
-  <a class="suivant wrap" href="les-5-cadenas.html" data-projet><small>Projet suivant</small><b><svg class="flower" aria-hidden="true"><use href="#flower"/></svg><span>Les 5 Cadenas</span></b></a>
+  <a class="suivant wrap" href="les-5-cadenas.html" data-projet data-fond="#12122a"><small>Projet suivant</small><b><svg class="flower" aria-hidden="true"><use href="#flower"/></svg><span>Les 5 Cadenas</span></b></a>
 </main>
 
 <footer class="foot" id="contact">
@@ -180,7 +190,9 @@
 <script src="../vendor/SplitText.min.js"></script>
 <script src="../vendor/lenis.min.js"></script>
 <script src="../vendor/squircle.min.js"></script>
-<script src="../js/fleur.js?v=41de5111"></script>
-<script src="../js/main.js?v=9331bd74"></script>
+<script src="../js/fleur.js?v=c5b9690c"></script>
+<script src="../js/passage.js?v=847c5a69"></script>
+<script src="../js/ciel.js?v=0ebe0c7a"></script>
+<script src="../js/main.js?v=5f9ec091"></script>
 </body>
 </html>

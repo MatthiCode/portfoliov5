@@ -12,6 +12,8 @@ python3 -m http.server 8000   # puis http://localhost:8000
 - **Ajouter un projet** : copie un bloc de `PROJETS`, ajoute ses couleurs (`html[data-projet="…"]` dans `css/style.css`), puis une carte dans `index.html`.
 - **Vidéos et captures** : `assets/projets/` (une `.mp4` muette et une `.webp` du même nom pour l'image d'attente).
 - **Fleur 3D** : `js/fleur.js` (WebGL, sans bibliothèque). Sans WebGL, le logo dessiné la remplace.
+- **Ciel et saison** : `js/ciel.js`. Le fond de l'accueil suit la hauteur du soleil à Lannion (couleurs dans `CIELS`) ; neige, pétales, pollen ou feuilles suivent la couleur du site (`PALETTES`). Pour voir une autre heure, ajoute `?heure=22` à l'adresse.
+- **Passage d'une page à l'autre** : `js/passage.js`. La fleur prend la couleur `--fond` du projet (`css/style.css`).
 - **Cordes à gratter** : `js/cordes.js`, seulement sur la page Corde de mains.
 - **Parcours** : tableau `PARCOURS` dans `js/main.js`.
 - **Page d'erreur** : `404.html`, autonome (son CSS est dans le fichier).

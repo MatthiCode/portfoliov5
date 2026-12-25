@@ -21,10 +21,20 @@
       document.documentElement.setAttribute("data-season", ["green", "yellow", "brown", "navy"].indexOf(t) < 0 ? s : t);
     })();
   </script>
+  <script>
+    /* on arrive d'une autre page du site : la page naît sous la couleur de la fleur (js/passage.js) */
+    (function () {
+      try {
+        var k = "matth-passage", v = JSON.parse(sessionStorage.getItem(k)), r = document.documentElement;
+        sessionStorage.removeItem(k);
+        if (v && Date.now() - v.t < 9000) { r.style.setProperty("--voile", v.c); r.classList.add("arrive"); }
+      } catch (e) {}
+    })();
+  </script>
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
   <link rel="preload" href="../assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../css/style.css?v=e5982660">
+  <link rel="stylesheet" href="../css/style.css?v=7335043b">
 </head>
 <body>
 
@@ -79,7 +89,7 @@
   <header class="fiche__tete wrap">
     <h1 class="fiche__titre">Prochain bus</h1>
     <div class="fiche__intro">
-      <p class="fiche__phrase">« Il passe quand, le prochain ? » La réponse en ouvrant l’app, pour tout Lannion-Trégor.</p>
+      <p class="fiche__phrase">« Il passe quand, le prochain ? » La réponse en ouvrant l’app, pour tout Lannion-Trégor.</p>
       <div class="fiche__liens">
         <a class="lien" href="https://github.com/MatthiCode/Nextbus" target="_blank" rel="noopener"><span>Le code</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg></a>
         <a class="btn" href="https://matthicode.github.io/Nextbus/" target="_blank" rel="noopener" data-squircle data-magnetic><span class="btn__roll"><span>Ouvrir l’app</span><span aria-hidden="true">Ouvrir l’app</span></span></a>
@@ -92,9 +102,9 @@
   </div>
   <section class="fiche__bloc wrap"><h2>Parti d’un PDF</h2><div class="fiche__prose"><p>Les horaires du réseau TILT sont dans une brochure. J’ai écrit des scripts qui <strong>lisent les tableaux du PDF</strong>, jusqu’à la couleur des cases, pour en tirer chaque passage de chaque ligne.</p><p>L’app connaît les vacances scolaires, les jours fériés, et même les arrêts fermés à Trégastel le lundi, jour de marché.</p></div></section>
   <div class="fiche__images fiche__images--tel wrap"><figure class="fiche__media"><img src="../assets/projets/nextbus-arrets.webp" alt="Les arrêts enregistrés, avec le temps restant" width="585" height="1266" loading="lazy"></figure><figure class="fiche__media"><img src="../assets/projets/nextbus-detail.webp" alt="Le prochain passage et les arrêts suivants" width="585" height="1266" loading="lazy"></figure><figure class="fiche__media"><img src="../assets/projets/nextbus-trajet.webp" alt="Un trajet avec correspondance, de l’IUT à la plage" width="585" height="1266" loading="lazy"></figure></div>
-  <section class="fiche__bloc wrap"><h2>Corrigé en direct</h2><div class="fiche__prose"><p>Toutes les 30 secondes, l’app lit le flux temps réel officiel et ajuste l’heure si le bus a du retard. Sans réseau, elle retombe sur l’horaire prévu.</p><p>« Où vas-tu ? » calcule le trajet le plus rapide, avec la marche et les correspondances. Tout se passe <strong>dans le téléphone</strong> : la position n’est envoyée nulle part.</p></div></section>
+  <section class="fiche__bloc wrap"><h2>Corrigé en direct</h2><div class="fiche__prose"><p>Toutes les 30 secondes, l’app lit le flux temps réel officiel et ajuste l’heure si le bus a du retard. Sans réseau, elle retombe sur l’horaire prévu.</p><p>« Où vas-tu ? » calcule le trajet le plus rapide, avec la marche et les correspondances. Tout se passe <strong>dans le téléphone</strong> : la position n’est envoyée nulle part.</p></div></section>
 
-  <a class="suivant wrap" href="armor-calistenics.html" data-projet><small>Projet suivant</small><b><svg class="flower" aria-hidden="true"><use href="#flower"/></svg><span>Armor Calistenics</span></b></a>
+  <a class="suivant wrap" href="armor-calistenics.html" data-projet data-fond="#5e0000"><small>Projet suivant</small><b><svg class="flower" aria-hidden="true"><use href="#flower"/></svg><span>Armor Calistenics</span></b></a>
 </main>
 
 <footer class="foot" id="contact">
@@ -178,7 +188,9 @@
 <script src="../vendor/SplitText.min.js"></script>
 <script src="../vendor/lenis.min.js"></script>
 <script src="../vendor/squircle.min.js"></script>
-<script src="../js/fleur.js?v=41de5111"></script>
-<script src="../js/main.js?v=9331bd74"></script>
+<script src="../js/fleur.js?v=c5b9690c"></script>
+<script src="../js/passage.js?v=847c5a69"></script>
+<script src="../js/ciel.js?v=0ebe0c7a"></script>
+<script src="../js/main.js?v=5f9ec091"></script>
 </body>
 </html>

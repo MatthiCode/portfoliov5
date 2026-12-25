@@ -120,6 +120,8 @@
   if (window.CSS && CSS.supports && CSS.supports("backdrop-filter", "url(#lg)") && /Chrome\//.test(navigator.userAgent)) {
     document.documentElement.classList.add("lg-refract");
   }
+  // le ciel de l'accueil est posé tout de suite, avant même que les polices arrivent (js/ciel.js)
+  const ciel = $(".hero") && Ciel.accueil($(".hero"));
   const accent = () => getComputedStyle(document.documentElement).getPropertyValue("--accent").trim();
   const borne = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const doux = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
@@ -132,14 +134,23 @@
     const lettres = $$(".hero__l", hero), bas = $(".hero__bas", hero), dire = $(".hero__dire", hero), logo = $(".logo");
     const f = window.Fleur && Fleur.creer(toile);
     const lettresI = $$(".hero__l i", hero);
+    const teinte = () => getComputedStyle(hero).getPropertyValue("--accent").trim(); // la nuit, la fleur devient claire
+    const toileAir = document.createElement("canvas");
+    toileAir.className = "hero__air"; toileAir.setAttribute("aria-hidden", "true");
+    toile.after(toileAir);
+    const air = Ciel.meteo(toileAir, { etoiles: true });
+    if (reduce) air.dessine(0, { ciel: ciel.maj(0).etoiles, voile: 0 }); // animations réduites : les étoiles, sans rien qui tombe
     if (!f) { // pas de WebGL : la mascotte dessinée reste en place
       gsap.from(lettresI, { yPercent: 110, duration: 1.2, stagger: 0.08, ease: "expo.out" });
       gsap.from($(".mascot", place), { scale: 0, rotation: -200, transformOrigin: "50% 50%", duration: 1.3, ease: "back.out(1.5)" });
+      let vu = true;
+      new IntersectionObserver(([x]) => { vu = x.isIntersecting; }).observe(scene);
+      if (!reduce) gsap.ticker.add((_, ms) => { if (vu && !document.hidden) air.dessine(Math.min(ms / 1000, 0.05), { nuit: ciel.nuit(), ciel: ciel.maj(0).etoiles }); });
       return;
     }
     hero.classList.add("en-3d");
     if (!reduce) hero.classList.add("traverse");
-    f.couleur(accent());
+    f.couleur(teinte());
 
     // mesures, au repos : où est la place de la fleur dans le mot, et quelle taille elle a
     let M = null, p = 0, vue = innerHeight; // vue : hauteur visible, qui change quand la barre du navigateur se replie
@@ -153,7 +164,7 @@
     const mesure = () => {
       scene.style.height = "";
       couvre();
-      f.taille();
+      f.taille(); air.taille();
       gsap.set([...lettres, dire], { clearProps: "transform" });
       const b = scene.getBoundingClientRect(), a = place.getBoundingClientRect();
       const s = a.width / 136;
@@ -205,10 +216,11 @@
       cligne = 0.12;
     });
 
-    let couleurVue = accent();
+    let couleurVue = teinte();
+    window.addEventListener("matth:ciel", () => { if (ciel.sombre() === ciel.nuit()) { couleurVue = teinte(); f.couleur(couleurVue); } });
     window.addEventListener("matth:couleur", () => {
-      const mix = gsap.utils.interpolate(couleurVue, accent()), o = { t: 0 };
-      couleurVue = accent();
+      const mix = gsap.utils.interpolate(couleurVue, teinte()), o = { t: 0 };
+      couleurVue = teinte();
       gsap.to(o, { t: 1, duration: 0.7, ease: "power2.inOut", onUpdate: () => f.couleur(mix(o.t)) });
       f.sursaute(); f.tourne(6);
     });
@@ -241,6 +253,8 @@
       cligne += ((reduce ? 1 : vise) - cligne) * (1 - Math.exp(-22 * dt));
       e.yeux = cligne * (1 - borne((p - 0.1) / 0.14));
       f.dessine(dt);
+      const c2 = ciel.maj(p);
+      if (dt) air.dessine(dt, { nuit: ciel.nuit(), ciel: c2.etoiles, zoom: 1 + z * 5, voile: 1 - borne((p - 0.12) / 0.4) });
       if (hero.classList.contains("traverse")) {
         lettres.forEach((l, i) => gsap.set(l, { x: M.l[i] * (g - 1) + (e.x - M.x), y: e.y - M.y, scale: Math.min(g, 2.4) }));
         // la phrase grandit au fond du trou, toujours plus petite que lui
@@ -256,6 +270,7 @@
     if (!reduce) {
       window.addEventListener("resize", () => {
         if (couvre()) { M.h = scene.offsetHeight; f.taille(); image(0.001); }
+        air.taille();
         portee(); sale = true;
       });
       ScrollTrigger.create({
@@ -280,7 +295,7 @@
     } else {
       image(0);
       window.addEventListener("resize", () => { mesure(); image(0); });
-      window.addEventListener("matth:couleur", () => { f.couleur(accent()); image(0); });
+      window.addEventListener("matth:couleur", () => { f.couleur(teinte()); image(0); });
     }
     document.fonts.ready.then(() => { if (p === 0) { mesure(); if (reduce) image(0); } });
   };
@@ -307,16 +322,6 @@
     }), { rootMargin: "15% 0px" });
     vids.forEach((v) => io.observe(v));
   };
-
-  /* ---------- Vers une page projet : l'image glisse d'une page à l'autre ---------- */
-  document.addEventListener("click", (e) => {
-    const a = e.target.closest("a[data-projet]");
-    if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey) return;
-    $$("[data-ouvre], .fiche__media, .cordes").forEach((m) => (m.style.viewTransitionName = "none"));
-    const m = $(".carte__media", a);
-    if (m) m.style.viewTransitionName = "projet";
-  });
-  window.addEventListener("pageshow", (e) => { if (e.persisted) $$(".carte__media").forEach((m) => (m.style.viewTransitionName = "")); });
 
   /* ---------- Moi : la photo est une fleur, elle s'ouvre quand on la touche ---------- */
   const initMoi = () => {
@@ -472,6 +477,17 @@
   /* ---------- Pied de page + copie de l'email ---------- */
   let persoCelebrate = null; // défini dans initPerso : le personnage saute et lève les bras quand l'e-mail est copié
   const initFooter = () => {
+    // la saison tombe aussi dans le pied de page, derrière le texte
+    const panneau = $(".foot__panel");
+    if (panneau && !reduce) {
+      const toile = document.createElement("canvas");
+      toile.className = "foot__air"; toile.setAttribute("aria-hidden", "true");
+      panneau.prepend(toile);
+      const air = Ciel.meteo(toile, { densite: 0.8, teinte: () => getComputedStyle(panneau).color });
+      let vu = false;
+      new IntersectionObserver(([x]) => { vu = x.isIntersecting; air.taille(); }).observe(panneau);
+      gsap.ticker.add((_, ms) => { if (vu && !document.hidden) air.dessine(Math.min(ms / 1000, 0.05)); });
+    }
     const lead = $(".foot__lead");
     SplitText.create(lead, {
       type: "lines", mask: "lines", autoSplit: true,
@@ -723,10 +739,22 @@
     else window.addEventListener("scroll", () => onScroll(window.scrollY), { passive: true });
 
     // sur le pied de page coloré, la nav prend la couleur du texte du pied de page
+    let pied = false, surCiel = false;
+    const habille = () => {
+      const nuit = !!ciel && surCiel && ciel.sombre();
+      nav.classList.toggle("is-inverse", pied || nuit);
+      nav.classList.toggle("is-nuit", nuit);
+      document.documentElement.classList.toggle("ciel-nuit", nuit);
+    };
     ScrollTrigger.create({
       trigger: ".foot__panel", start: "top 40px", end: "bottom 40px",
-      onToggle: (self) => nav.classList.toggle("is-inverse", self.isActive),
+      onToggle: (self) => { pied = self.isActive; habille(); },
     });
+    // la nuit, sur l'accueil, la nav et le curseur s'éclaircissent aussi
+    if (ciel) {
+      ScrollTrigger.create({ trigger: ".hero", start: "top bottom", end: "bottom 40px", onToggle: (self) => { surCiel = self.isActive; habille(); }, onRefresh: (self) => { surCiel = self.isActive; habille(); } });
+      window.addEventListener("matth:ciel", habille);
+    }
 
     // lien actif selon la section visible ; une lentille de verre glisse sous le lien actif
     const links = $$(".nav__link");
@@ -821,9 +849,16 @@
     const t = $(".fiche__titre");
     if (!t) return;
     if (reduce) return;
+    // l'image principale s'ouvre en fleur, dans la foulée de celle qui a couvert l'écran (js/passage.js)
+    const une = $(".fiche__une .fiche__media, .fiche__une .cordes");
+    if (une) {
+      const coin = parseFloat(getComputedStyle(une).borderTopLeftRadius) || 0, o = { t: 0 }, trace = () => Fleur.ouvre(une, o.t, { coin, taille: 0.8, tour: 1.6 });
+      trace();
+      gsap.to(o, { t: 1, duration: 1.5, delay: 0.3, ease: "expo.inOut", onUpdate: trace, onComplete: () => { une.style.clipPath = ""; } });
+    }
     const mots = SplitText.create(t, { type: "words,chars", mask: "words", wordsClass: "mot" });
-    gsap.from(mots.chars, { yPercent: 150, duration: 1.1, stagger: 0.025, ease: "expo.out" });
-    gsap.from(".fiche__intro > *", { y: 34, opacity: 0, duration: 1.1, delay: 0.25, stagger: 0.09, ease: "expo.out" });
+    gsap.from(mots.chars, { yPercent: 150, duration: 1.1, delay: 0.2, stagger: 0.025, ease: "expo.out" });
+    gsap.from(".fiche__intro > *", { y: 34, opacity: 0, duration: 1.1, delay: 0.45, stagger: 0.09, ease: "expo.out" });
     $$(".fiche__bloc").forEach((b) => gsap.from(b.children, { y: 46, opacity: 0, duration: 1.1, stagger: 0.1, ease: "expo.out", scrollTrigger: { trigger: b, start: "top 82%", once: true } }));
   };
 
@@ -831,6 +866,7 @@
   document.fonts.ready.then(() => {
     initTheme(); initMascots(); initPerso(); initHero(); initNav(); initOuvertures(); initFiche(); initMoi(); initHeadings(); initMagnetic(); initParcours(); initFooter(); initBoucles();
     ScrollTrigger.refresh();
+    if (!reduce) gsap.ticker.add(Ciel.finImage); // en dernier : tous les canvas ont vu le coup de vent
   });
   window.addEventListener("load", () => ScrollTrigger.refresh());
 })();

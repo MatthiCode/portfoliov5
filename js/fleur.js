@@ -296,5 +296,5 @@ window.Fleur = (() => {
     return { etat, cour, dessine: (dt) => { if (!perdu) dessine(dt); }, taille, couleur, touche, pousse, pince, sursaute, tourne: (v) => { cour.vs += v; }, TROU };
   };
 
-  return { R, TROU, ouvre, creer };
+  return { R, TROU, ouvre, creer, lisse: rayonLisse };
 })();
