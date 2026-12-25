@@ -190,7 +190,7 @@ section[id], footer[id] { scroll-margin-top: var(--nav-h); }
 .pflower__svg { width: 100%; height: auto; display: block; overflow: visible; }
 .pflower__core { fill: var(--accent); }
 .pflower__hole { fill: var(--bg); }
-.petal { cursor: pointer; outline: none; }
+.petal { cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; }
 .petal circle { fill: var(--accent); transition: fill .4s; }
 .petal text {
   fill: var(--on-accent); font-size: 31px; font-weight: 800; letter-spacing: -0.04em;
@@ -203,8 +203,7 @@ section[id], footer[id] { scroll-margin-top: var(--nav-h); }
   display: grid; place-items: center; text-align: center; pointer-events: none;
 }
 .pflower__center > * { grid-area: 1 / 1; }
-.pflower__label { font-size: 5.9cqw; font-weight: 800; letter-spacing: -0.05em; color: var(--black); }
-.pflower__detail { display: flex; flex-direction: column; align-items: center; gap: .4em; opacity: 0; padding: 0 6%; color: var(--black); }
+.pflower__detail { display: flex; flex-direction: column; align-items: center; gap: .4em; padding: 0 6%; color: var(--black); }
 .pflower__detail small { font-size: 3.9cqw; font-weight: 700; color: var(--ink); letter-spacing: -0.02em; }
 .pflower__detail b { font-size: 4.9cqw; font-weight: 800; letter-spacing: -0.04em; line-height: 1.05; }
 
@@ -361,13 +360,14 @@ section[id], footer[id] { scroll-margin-top: var(--nav-h); }
 .hero__vue { position: relative; height: 100vh; height: 100svh; min-height: 520px; padding: var(--nav-h) var(--pad) calc(var(--pad) + 2px); display: flex; flex-direction: column; }
 .hero__toile { display: none; position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; }
 .hero__marque {
-  --t: min(27.5vw, 47svh, 520px);
+  --t: min(31vw, 54svh, 600px);
   flex: 1; margin: 0; display: flex; align-items: center; justify-content: center;
   font-size: var(--t); font-weight: 900; letter-spacing: -0.07em; line-height: 1; color: var(--accent); user-select: none; -webkit-user-select: none;
 }
 .hero__l { display: block; overflow: hidden; padding: .06em .07em .06em 0; margin: 0 -.07em 0 0; }
 .hero__l i { display: block; font-style: normal; will-change: transform; }
-.hero__a { flex: none; width: 1.1em; margin: .1em -.02em 0 -.03em; cursor: pointer; }
+/* mêmes proportions que le logo : plus petite que le M, posée sur la ligne du texte */
+.hero__a { flex: none; width: .67em; margin: .11em .01em 0 0; cursor: pointer; }
 .hero__a .mascot { width: 100%; }
 .hero__bas { position: relative; z-index: 3; display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; }
 .hero__qui { max-width: 24em; font-size: clamp(17px, 1.65vw, 25px); font-weight: 700; line-height: 1.18; letter-spacing: -0.035em; text-wrap: balance; }
@@ -395,7 +395,7 @@ section[id], footer[id] { scroll-margin-top: var(--nav-h); }
   .hero__dire { font-size: min(19vw, 15svh); }
   .hero__dire br { display: none; }
   .hero__dire i { white-space: nowrap; }
-  .hero__a { margin: 0; }
+  .hero__a { width: .86em; margin: 0; }
   .hero__bas { flex-direction: column; align-items: flex-start; gap: 20px; }
   .hero__qui { font-size: clamp(18px, 5vw, 28px); }
   .hero__qui strong { font-size: clamp(50px, 16.4vw, 128px); letter-spacing: -0.07em; line-height: .84; margin-bottom: .22em; }
@@ -476,7 +476,6 @@ section[id], footer[id] { scroll-margin-top: var(--nav-h); }
 .parcours__desc h3 { margin: 16px 0 12px; font-size: clamp(25px, 2.5vw, 42px); font-weight: 800; letter-spacing: -0.05em; line-height: 1.02; }
 @media (max-width: 759px) {
   .parcours { grid-template-columns: 1fr; row-gap: 34px; }
-  .parcours__desc { min-height: 19em; }
 }
 
 /* ---------- Pages projet ---------- */

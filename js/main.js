@@ -400,71 +400,73 @@
   const initParcours = () => {
     const wrap = $("#pflower");
     if (!wrap) return;
-    const petals = $$(".petal", wrap);
-    const label = $(".pflower__label", wrap);
-    const detail = $(".pflower__detail", wrap);
-    const dSmall = $("small", detail), dTitle = $("b", detail);
-    const desc = $("#parcours-desc");
-    let hover = null, selected = PARCOURS.length - 1, shown = null; // la dernière étape est affichée d'office
+    const svg = $("svg", wrap), petals = $$(".petal", wrap), coeur = $$(".pflower__core, .pflower__hole", wrap);
+    const centre = $(".pflower__center", wrap), detail = $(".pflower__detail", wrap), desc = $("#parcours-desc");
+    const fiche = (d) => `<p class="parcours__an">${d.year}</p><h3>${d.title}</h3><p>${d.text}</p>`;
+    let actif = PARCOURS.length - 1; // la dernière étape est affichée d'office
 
-    // arrivée : les pétales s'ouvrent depuis le centre
-    gsap.from(petals, {
-      scale: 0, rotation: -50, svgOrigin: "0 0", duration: 1.3, stagger: 0.12, ease: "back.out(1.5)",
-      scrollTrigger: { trigger: wrap, start: "top 80%", once: true },
-    });
-    gsap.from(label, { opacity: 0, scale: 0.6, duration: 1, delay: 0.7, ease: "expo.out", scrollTrigger: { trigger: wrap, start: "top 80%", once: true } });
-    gsap.from(desc, { opacity: 0, y: 20, duration: 1, delay: 1, ease: "expo.out", scrollTrigger: { trigger: wrap, start: "top 80%", once: true } });
-
-    let premier = true;
-    const swapDesc = (html) => {
-      gsap.killTweensOf(desc);
-      gsap.to(desc, { opacity: 0, y: 8, duration: 0.18, onComplete: () => {
-        desc.innerHTML = html;
-        gsap.to(desc, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" });
-      } });
-    };
-
-    const render = () => {
-      const active = hover ?? selected, change = active !== shown;
+    // Chaque pétale a deux valeurs : ne (0 : fermé, 1 : ouvert) et choisi (0 à 1).
+    // Une seule fonction les dessine : l'éclosion et la sélection ne peuvent pas se gêner.
+    const etat = petals.map((_, i) => ({ ne: reduce ? 1 : 0, choisi: i === actif ? 1 : 0 }));
+    const fond = { ne: reduce ? 1 : 0 };
+    const trace = () => {
       petals.forEach((p, i) => {
-        const dx = +p.dataset.dx, dy = +p.dataset.dy;
-        const on = active === i;
-        gsap.to(p, {
-          x: on ? dx * 18 : active === null ? 0 : -dx * 4,
-          y: on ? dy * 18 : active === null ? 0 : -dy * 4,
-          scale: on ? 1.08 : active === null ? 1 : 0.97,
-          svgOrigin: "0 0", duration: 0.7, ease: on ? "back.out(2)" : "power3.out", overwrite: "auto",
-        });
-        p.classList.toggle("is-active", selected === i);
+        const { ne, choisi } = etat[i], d = -4 + 20 * choisi, k = Math.max(0.001, ne * (0.97 + 0.1 * choisi));
+        p.setAttribute("transform", `rotate(${((1 - ne) * -45).toFixed(2)}) translate(${(p.dataset.dx * d).toFixed(2)} ${(p.dataset.dy * d).toFixed(2)}) scale(${k.toFixed(4)})`);
       });
-      if (change) {
-        shown = active;
-        if (active === null) {
-          gsap.to(detail, { opacity: 0, y: -8, duration: 0.2, overwrite: true });
-          gsap.to(label, { opacity: 1, y: 0, duration: 0.45, delay: 0.1, overwrite: true });
-        } else {
-          const d = PARCOURS[active];
-          dSmall.textContent = d.year; dTitle.textContent = d.title;
-          gsap.to(label, { opacity: 0, y: 8, duration: 0.2, overwrite: true });
-          gsap.fromTo(detail, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.5, delay: 0.08, ease: "power3.out", overwrite: true });
-        }
-      }
-      if (!change || premier) { premier = false; return; }
-      const d = PARCOURS[active];
-      swapDesc(`<p class="parcours__an">${d.year}</p><h3>${d.title}</h3><p>${d.text}</p>`);
+      coeur.forEach((c) => c.setAttribute("transform", `scale(${Math.max(0.001, fond.ne).toFixed(4)})`));
+    };
+    const marque = () => petals.forEach((p, i) => { p.classList.toggle("is-active", i === actif); p.setAttribute("aria-pressed", i === actif); });
+    const nomme = () => { $("small", detail).textContent = PARCOURS[actif].year; $("b", detail).textContent = PARCOURS[actif].title; };
+
+    // place réservée pour le texte le plus long : rien ne saute d'une étape à l'autre
+    let largeur = 0;
+    const reserve = () => {
+      if (desc.clientWidth === largeur) return;
+      largeur = desc.clientWidth;
+      const garde = desc.innerHTML;
+      desc.style.minHeight = "0";
+      const h = Math.max(...PARCOURS.map((d) => { desc.innerHTML = fiche(d); return desc.offsetHeight; }));
+      desc.innerHTML = garde; desc.style.minHeight = `${h}px`;
     };
 
+    const choisit = (i) => {
+      if (i === actif || i < 0) return;
+      actif = i; marque(); nomme();
+      etat.forEach((e, k) => gsap.to(e, { choisi: k === i ? 1 : 0, duration: reduce ? 0 : 0.6, ease: k === i ? "back.out(2)" : "power3.out", overwrite: "auto", onUpdate: trace, onComplete: trace }));
+      desc.innerHTML = fiche(PARCOURS[i]);
+      if (reduce) return;
+      gsap.fromTo(desc.children, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.5, stagger: 0.05, ease: "power3.out" });
+      gsap.fromTo(detail, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out", overwrite: true });
+    };
+
+    // le pétale est choisi selon l'angle du pointeur : comme les pétales bougent, viser leur forme les ferait trembler
+    const sous = (e) => {
+      const r = svg.getBoundingClientRect(), x = e.clientX - r.left - r.width / 2, y = e.clientY - r.top - r.height / 2;
+      const loin = Math.hypot(x, y) / (r.width / 420);
+      if (loin < 74 || loin > 192) return -1;
+      let best = -1, bd = -Infinity;
+      petals.forEach((p, i) => { const v = x * p.dataset.dx + y * p.dataset.dy; if (v > bd) { bd = v; best = i; } });
+      return best;
+    };
+    svg.addEventListener("pointermove", (e) => { if (e.pointerType === "mouse") choisit(sous(e)); });
     petals.forEach((p, i) => {
-      p.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") { hover = i; render(); } });
-      p.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") { hover = null; render(); } });
-      p.addEventListener("click", () => { selected = i; hover = null; render(); });
-      p.addEventListener("focus", () => { hover = i; render(); });
-      p.addEventListener("blur", () => { hover = null; render(); });
-      p.addEventListener("keydown", (e) => {
-        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); selected = i; render(); }
-      });
+      p.addEventListener("click", (e) => { const k = e.detail ? sous(e) : i; choisit(k < 0 ? i : k); });
+      p.addEventListener("focus", () => { if (p.matches(":focus-visible")) choisit(i); });
+      p.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); choisit(i); } });
     });
-    render();
+
+    marque(); nomme(); trace(); reserve();
+    window.addEventListener("resize", reserve);
+    if (reduce) return;
+
+    // arrivée : le cœur, puis les pétales un à un, puis le texte
+    gsap.set([centre, desc], { autoAlpha: 0 });
+    gsap.timeline({ scrollTrigger: { trigger: wrap, start: "top 72%", once: true }, onUpdate: trace })
+      .to(fond, { ne: 1, duration: 0.7, ease: "back.out(1.6)" }, 0)
+      .to(etat, { ne: 1, duration: 0.9, stagger: 0.09, ease: "back.out(1.5)", overwrite: false }, 0.12)
+      .to(centre, { autoAlpha: 1, duration: 0.5, ease: "power2.out" }, 0.45)
+      .fromTo(desc, { y: 26 }, { autoAlpha: 1, y: 0, duration: 0.8, ease: "expo.out" }, 0.5);
   };
 
   /* ---------- Pied de page + copie de l'email ---------- */
